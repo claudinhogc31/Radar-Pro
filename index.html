@@ -229,6 +229,7 @@ button:disabled{opacity:.5}
 
 function abrirModulo(modulo){
   const anuncios = document.getElementById("moduloAnuncios");
+  const studio = document.getElementById("moduloStudio");
   const produtos = document.querySelector("main > h1");
 
   const elementosProdutos = [
@@ -239,11 +240,19 @@ function abrirModulo(modulo){
     document.getElementById("products")
   ];
 
-  anuncios.style.display = modulo === "anuncios" ? "block" : "none";
-  produtos.style.display = modulo === "produtos" ? "block" : "none";
+  anuncios.style.display =
+    modulo === "anuncios" ? "block" : "none";
+
+  studio.style.display =
+    modulo === "studio" ? "block" : "none";
+
+  produtos.style.display =
+    modulo === "produtos" ? "block" : "none";
 
   elementosProdutos.forEach(el => {
-    if(el) el.style.display = modulo === "produtos" ? "" : "none";
+    if(el){
+      el.style.display = modulo === "produtos" ? "" : "none";
+    }
   });
 
   document.getElementById("navProdutos").style.background =
@@ -251,6 +260,9 @@ function abrirModulo(modulo){
 
   document.getElementById("navAnuncios").style.background =
     modulo === "anuncios" ? "#8b5cf6" : "#303747";
+
+  document.getElementById("navStudio").style.background =
+    modulo === "studio" ? "#8b5cf6" : "#303747";
 }
 
 function obterCriativos(){
