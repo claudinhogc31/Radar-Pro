@@ -613,73 +613,93 @@ function gerarConteudo(){
 
   let conteudo = "";
 
-  if(tipo === "Gancho de venda"){
-    conteudo = `🔥 GANCHO DE VENDA
+  if(plataforma === "Shopee Vídeos"){
 
-Você precisa conhecer ${produto}!
+    conteudo = `🛍️ SHOPEE VÍDEOS
 
-Descubra como esse produto pode facilitar seu dia a dia.
+🔥 GANCHO:
+"Olha o achadinho que eu encontrei!"
 
-Destaque: ${beneficio}.`;
+🎬 APRESENTAÇÃO:
+"Esse é o ${produto}! Uma ótima opção para quem procura ${beneficio}."
 
-  }else if(tipo === "Roteiro de 10 segundos"){
-    conteudo = `🎬 ROTEIRO DE 10 SEGUNDOS
+🚀 CTA:
+"Gostou? Clique no carrinho e confira!"
 
-GANCHO:
-"Olha o que eu encontrei!"
+`;
 
-APRESENTAÇÃO:
-"Esse é o ${produto}, perfeito para quem procura ${beneficio}."
+  }else if(plataforma === "Instagram Reels"){
 
-CTA:
-"Corre para conferir antes que acabe!"`;
+    conteudo = `📸 INSTAGRAM REELS
+
+🔥 GANCHO:
+"Você precisa conhecer essa descoberta!"
+
+🎬 APRESENTAÇÃO:
+"Hoje eu vim mostrar o ${produto}, perfeito para quem busca ${beneficio}."
+
+💬 ENGAJAMENTO:
+"Você teria um desses?"
+
+🚀 CTA:
+"Salve este vídeo e confira o produto!"
+
+`;
+
+  }else if(plataforma === "TikTok"){
+
+    conteudo = `🎵 TIKTOK
+
+🔥 GANCHO:
+"Como eu não descobri isso antes?"
+
+🎬 APRESENTAÇÃO:
+"Olha só esse ${produto}! Ele se destaca por ${beneficio}."
+
+⚡ RETENÇÃO:
+"Presta atenção nesse detalhe!"
+
+🚀 CTA:
+"Se gostou, confira o link!"
+
+`;
+
+  }else if(plataforma === "Facebook Ads"){
+
+    conteudo = `📢 FACEBOOK ADS
+
+🔥 TÍTULO:
+Conheça o ${produto}!
+
+📝 TEXTO:
+Está procurando ${beneficio}?
+
+O ${produto} pode ser uma ótima opção para você!
+
+🚀 CTA:
+Confira agora e aproveite!
+
+`;
+
+  }
+
+  if(tipo === "Roteiro de 10 segundos"){
+    conteudo += "\n⏱️ FORMATO: 10 SEGUNDOS\nVídeo rápido, direto e com CTA no final.";
 
   }else if(tipo === "Roteiro de 15 segundos"){
-    conteudo = `🎬 ROTEIRO DE 15 SEGUNDOS
-
-0-3s — GANCHO:
-"Você ainda não conhece esse produto?"
-
-3-10s — APRESENTAÇÃO:
-"Esse é o ${produto}! Uma opção incrível para quem procura ${beneficio}."
-
-10-15s — CTA:
-"Gostou? Clique e confira agora!"`;
+    conteudo += "\n⏱️ FORMATO: 15 SEGUNDOS\n0-3s: Gancho | 3-10s: Demonstração | 10-15s: CTA.";
 
   }else if(tipo === "Roteiro de 30 segundos"){
-    conteudo = `🎬 ROTEIRO DE 30 SEGUNDOS
-
-0-5s — GANCHO:
-"Pare tudo! Olha essa descoberta!"
-
-5-15s — APRESENTAÇÃO:
-"Hoje vou mostrar o ${produto}, um produto que merece sua atenção."
-
-15-25s — BENEFÍCIOS:
-"Ele se destaca por ${beneficio}."
-
-25-30s — CTA:
-"Não perca tempo! Confira o produto agora!"`;
+    conteudo += "\n⏱️ FORMATO: 30 SEGUNDOS\n0-5s: Gancho | 5-20s: Benefícios | 20-30s: CTA.";
 
   }else if(tipo === "CTA de conversão"){
-    conteudo = `🚀 CTAs PARA ${produto.toUpperCase()}
-
-1. Clique agora e confira essa oferta!
-2. Aproveite enquanto ainda está disponível!
-3. Não deixe essa oportunidade passar!
-4. Confira todos os detalhes no link!
-5. Garanta já o seu!`;
+    conteudo += "\n🚀 CTAs ALTERNATIVOS:\n1. Confira agora!\n2. Aproveite essa oportunidade!\n3. Não perca essa oferta!";
 
   }else if(tipo === "Descrição do produto"){
-    conteudo = `🛍️ DESCRIÇÃO COMERCIAL
+    conteudo += `\n🛒 DESCRIÇÃO:\nConheça o ${produto}! Uma opção para quem procura ${beneficio}. Confira todos os detalhes!`;
 
-${produto}
-
-Conheça um produto que pode fazer a diferença no seu dia a dia.
-
-Destaques: ${beneficio}.
-
-Confira todos os detalhes e aproveite essa oportunidade!`;
+  }else if(tipo === "Gancho de venda"){
+    conteudo += "\n🔥 GANCHOS ALTERNATIVOS:\n1. Olha essa descoberta!\n2. Você precisa conhecer!\n3. Esse achadinho merece sua atenção!";
   }
 
   resultado.innerHTML = "";
