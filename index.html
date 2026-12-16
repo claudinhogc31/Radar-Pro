@@ -231,7 +231,9 @@ function salvarCriativo(){
   });
 
   localStorage.setItem("radarCriativos", JSON.stringify(criativos));
+  mostrarCriativos();
 
+console.log("Criativos salvos:", obterCriativos());
   document.getElementById("criativoNome").value = "";
   document.getElementById("criativoLink").value = "";
   document.getElementById("criativoGancho").value = "";
