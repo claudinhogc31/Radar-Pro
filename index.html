@@ -113,10 +113,26 @@ button:disabled{opacity:.5}
 </div>
 
 <div class="stat" style="margin-top:15px">
-  <h3>Meus criativos salvos</h3>
-  <div id="listaCriativos">Nenhuma referência salva.</div>
-</div>
+ <h3>Meus criativos salvos</h3>
 
+<input
+  id="buscarCriativo"
+  placeholder="Pesquisar produto..."
+  oninput="mostrarCriativos()"
+  style="width:100%;margin-bottom:12px"
+>
+
+<select
+  id="filtroPlataforma"
+  onchange="mostrarCriativos()"
+  style="width:100%;padding:14px;background:#171b25;color:white;border:1px solid #303747;border-radius:10px;margin-bottom:12px"
+>
+  <option value="Todas">Todas as plataformas</option>
+  <option value="Meta Ads">Meta Ads</option>
+  <option value="Shopee Ads">Shopee Ads</option>
+</select>
+
+<div id="listaCriativos">Nenhuma referência salva.</div>
 </section>
 
  <h1>Radar de Produtos</h1>
@@ -219,16 +235,73 @@ function salvarCriativo(){
   alert("Criativo salvo com sucesso!");
 }
 
+
 function mostrarCriativos(){
   const area = document.getElementById("listaCriativos");
   const criativos = obterCriativos();
 
   if(!area) return;
 
-  if(!criativos.length){
-    area.textContent = "Nenhuma referência salva.";
+  const busca = (
+    document.getElementById("buscarCriativo")?.value || ""
+  ).toLowerCase().trim();
+
+  const filtro = (
+    document.getElementById("filtroPlataforma")?.value || "Todas"
+  );
+
+  const filtrados = criativos.filter(c => {
+    const correspondeNome = c.nome.toLowerCase().includes(busca);
+    const correspondePlataforma =
+      filtro === "Todas" || c.plataforma === filtro;
+
+    return correspondeNome && correspondePlataforma;
+  });
+
+  if(!filtrados.length){
+    area.textContent = "Nenhum criativo encontrado.";
     return;
   }
+
+  area.innerHTML = "";
+
+  filtrados.forEach(c => {
+    const card = document.createElement("div");
+    card.style.cssText = "padding:15px;margin-top:12px;background:#171b25;border:1px solid #303747;border-radius:10px";
+
+    const titulo = document.createElement("h4");
+    titulo.textContent = c.nome;
+
+    const plataforma = document.createElement("p");
+    plataforma.className = "details";
+    plataforma.textContent = c.plataforma + " • " + c.data;
+
+    const gancho = document.createElement("p");
+    gancho.textContent = "Gancho: " + (c.gancho || "Não informado");
+
+    const notas = document.createElement("p");
+    notas.textContent = "Observações: " + (c.notas || "Nenhuma");
+
+    card.append(titulo, plataforma, gancho, notas);
+
+    if(c.link){
+      const link = document.createElement("a");
+      link.href = c.link;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent = "Abrir anúncio";
+      card.append(link);
+    }
+
+    const excluir = document.createElement("button");
+    excluir.textContent = "Excluir referência";
+    excluir.style.cssText = "width:100%;margin-top:12px;background:#7f1d1d";
+    excluir.onclick = () => excluirCriativo(c.id);
+
+    card.append(excluir);
+    area.append(card);
+  });
+}
 
   area.innerHTML = "";
 
