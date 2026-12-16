@@ -1958,7 +1958,47 @@ const products =
   (Array.isArray(data) ? data : []);
 
 if (!Array.isArray(products) || !products.length) {
-  container.textContent = 'Nenhum produto encontrado.';
+  const searchButtons = Array.from(
+  result.querySelectorAll('button')
+).filter(btn => btn.dataset.radarSearch === 'true');
+
+const currentIndex = searchButtons.indexOf(searchBtn);
+
+const nextButton = searchButtons[currentIndex + 1];
+
+if (
+  searchBtn.dataset.autoSearch === 'true' &&
+  currentIndex >= 0 &&
+  currentIndex < 2 &&
+  nextButton &&
+  !nextButton.disabled
+) {
+
+  nextButton.dataset.autoSearch = 'true';
+
+  container.textContent =
+    '🔄 Tentando outra pesquisa na Shopee...';
+
+  status.textContent =
+    '🔎 Iniciando tentativa ' + (currentIndex + 2) + ' de 3...';
+
+  setTimeout(() => {
+
+    if (nextButton.isConnected && !nextButton.disabled) {
+      nextButton.click();
+    }
+
+  }, 500);
+
+} else {
+
+  container.textContent =
+    'Nenhum produto encontrado nesta pesquisa.';
+
+  status.textContent =
+    '⚠️ Nenhum anúncio correspondente encontrado.';
+
+}
 } else {
 
   const title = document.createElement('h3');
@@ -2178,6 +2218,7 @@ if (product.motivo) {
 
   });
 
+  searchBtn.dataset.radarSearch = 'true';
 result.appendChild(searchBtn);
 
 if (!result.querySelector('[data-auto-search]')) {
