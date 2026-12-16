@@ -68,13 +68,12 @@ module.exports = async (req, res) => {
     }
   `;
 
-  const variables = {
+    const variables = {
     keyword,
     listType: 1,
     sortType: 5,
     page: 1,
     limit: 10
-  };
   };
 
   const payload = JSON.stringify({
