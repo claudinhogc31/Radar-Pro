@@ -1650,7 +1650,19 @@ videoInput.addEventListener('change', async () => {
         frameButton.classList.add('selected');
 
         status.textContent =
-          '✅ Imagem selecionada. Toque em Identificar produto com IA.';
+  '🔎 Identificando produto do vídeo...';
+
+setTimeout(() => {
+
+  if (
+    currentId === selectionId &&
+    imageData &&
+    !button.disabled
+  ) {
+    button.click();
+  }
+
+}, 300);
 
       });
 
@@ -1786,8 +1798,19 @@ input.addEventListener('change', () => {
 
       button.disabled = false;
 
-      status.textContent =
-        'Foto pronta! Toque em Identificar produto com IA.';
+      status.textContent = '🔎 Iniciando identificação automática...';
+
+setTimeout(() => {
+
+  if (
+    currentId === selectionId &&
+    imageData &&
+    !button.disabled
+  ) {
+    button.click();
+  }
+
+}, 300);
 
     } catch (error) {
 
@@ -2155,7 +2178,21 @@ if (product.motivo) {
 
   });
 
-  result.appendChild(searchBtn);
+result.appendChild(searchBtn);
+
+if (!result.querySelector('[data-auto-search]')) {
+
+  searchBtn.dataset.autoSearch = 'true';
+
+  setTimeout(() => {
+
+    if (searchBtn.isConnected && !searchBtn.disabled) {
+      searchBtn.click();
+    }
+
+  }, 300);
+
+}
 
 });
 
