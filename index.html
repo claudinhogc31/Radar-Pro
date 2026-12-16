@@ -112,27 +112,31 @@ button:disabled{opacity:.5}
   </button>
 </div>
 
-<div class="stat" style="margin-top:15px">
- <h3>Meus criativos salvos</h3>
 
-<input
-  id="buscarCriativo"
-  placeholder="Pesquisar produto..."
-  oninput="mostrarCriativos()"
-  style="width:100%;margin-bottom:12px"
->
+<div class="stat" style="margin-top:15px;display:block">
+  <h3>Meus criativos salvos</h3>
 
-<select
-  id="filtroPlataforma"
-  onchange="mostrarCriativos()"
-  style="width:100%;padding:14px;background:#171b25;color:white;border:1px solid #303747;border-radius:10px;margin-bottom:12px"
->
-  <option value="Todas">Todas as plataformas</option>
-  <option value="Meta Ads">Meta Ads</option>
-  <option value="Shopee Ads">Shopee Ads</option>
-</select>
+  <label for="buscarCriativo">Pesquisar por produto</label>
+  <input
+    type="search"
+    id="buscarCriativo"
+    placeholder="Digite o nome do produto..."
+    oninput="mostrarCriativos()"
+    style="display:block;width:100%;margin:12px 0"
+  >
 
-<div id="listaCriativos">Nenhuma referência salva.</div>
+  <label for="filtroPlataforma">Filtrar por plataforma</label>
+  <select
+    id="filtroPlataforma"
+    onchange="mostrarCriativos()"
+    style="display:block;width:100%;padding:14px;margin:12px 0;background:#171b25;color:white;border:1px solid #8b5cf6;border-radius:10px;font-size:16px;appearance:auto"
+  >
+    <option value="Todas">Todas as plataformas</option>
+    <option value="Meta Ads">Meta Ads</option>
+    <option value="Shopee Ads">Shopee Ads</option>
+  </select>
+
+  <div id="listaCriativos">Nenhuma referência salva.</div>
 </div>
 </section>
 
