@@ -395,10 +395,6 @@ function mostrarCriativos(){
     area.append(card);
   });
 }
-function mostrarCriativos(){
-  // função completa já existente
-}
-
 function excluirCriativo(id){
   if(!confirm("Deseja excluir esta referência?")) return;
 
@@ -521,7 +517,7 @@ function mostrarLista(lista){
     // Analisador Inteligente de Produtos
   const vendas = Number(p.sales || 0);
   const nota = Number(p.ratingStar || 0);
-  const Valorcomissao = Number(p.commission || 0);
+  const valorComissao = Number(p.commission || 0);
 
 let pontuacao = 0;
 
@@ -533,9 +529,9 @@ if (nota >= 4.8) pontuacao += 3;
 else if (nota >= 4.5) pontuacao += 2;
 else if (nota >= 4.0) pontuacao += 1;
 
-if (Valorcomissao >= 10) pontuacao += 3;
-else if (Valorcomissao >= 5) pontuacao += 2;
-else if (Valorcomissao > 0) pontuacao += 1;
+if (valorComissao >= 10) pontuacao += 3;
+else if (valorComissao >= 5) pontuacao += 2;
+else if (valorComissao > 0) pontuacao += 1;
 
 let classificacao = "🔴 Baixa oportunidade";
 let cor = "#ef4444";
@@ -660,16 +656,14 @@ async function buscar(){
 }
 
 
-("keydown",e=>{
- if(e.key==="Enter") buscar();
+document.getElementById("keyword").addEventListener("keydown", e => {
+  if(e.key === "Enter") buscar();
 });
 function gerarConteudo(){
-
   const produto = document.getElementById("studioProduto").value.trim();
   const plataforma = document.getElementById("studioPlataforma").value;
   const tipo = document.getElementById("studioTipo").value;
   const detalhes = document.getElementById("studioDetalhes").value.trim();
-
   const resultado = document.getElementById("studioResultado");
 
   if(!produto){
@@ -678,11 +672,9 @@ function gerarConteudo(){
   }
 
   const beneficio = detalhes || "qualidade, praticidade e ótimo custo-benefício";
-
   let conteudo = "";
 
   if(plataforma === "Shopee Vídeos"){
-
     conteudo = `🛍️ SHOPEE VÍDEOS
 
 🔥 GANCHO:
@@ -695,9 +687,7 @@ function gerarConteudo(){
 "Gostou? Clique no carrinho e confira!"
 
 `;
-
   }else if(plataforma === "Instagram Reels"){
-
     conteudo = `📸 INSTAGRAM REELS
 
 🔥 GANCHO:
@@ -713,9 +703,7 @@ function gerarConteudo(){
 "Salve este vídeo e confira o produto!"
 
 `;
-
   }else if(plataforma === "TikTok"){
-
     conteudo = `🎵 TIKTOK
 
 🔥 GANCHO:
@@ -731,9 +719,7 @@ function gerarConteudo(){
 "Se gostou, confira o link!"
 
 `;
-
   }else if(plataforma === "Facebook Ads"){
-
     conteudo = `📢 FACEBOOK ADS
 
 🔥 TÍTULO:
@@ -748,77 +734,75 @@ O ${produto} pode ser uma ótima opção para você!
 Confira agora e aproveite!
 
 `;
-
   }
 
   if(tipo === "Roteiro de 10 segundos"){
     conteudo += "\n⏱️ FORMATO: 10 SEGUNDOS\nVídeo rápido, direto e com CTA no final.";
-
   }else if(tipo === "Roteiro de 15 segundos"){
     conteudo += "\n⏱️ FORMATO: 15 SEGUNDOS\n0-3s: Gancho | 3-10s: Demonstração | 10-15s: CTA.";
-
   }else if(tipo === "Roteiro de 30 segundos"){
     conteudo += "\n⏱️ FORMATO: 30 SEGUNDOS\n0-5s: Gancho | 5-20s: Benefícios | 20-30s: CTA.";
-
   }else if(tipo === "CTA de conversão"){
     conteudo += "\n🚀 CTAs ALTERNATIVOS:\n1. Confira agora!\n2. Aproveite essa oportunidade!\n3. Não perca essa oferta!";
-
   }else if(tipo === "Descrição do produto"){
     conteudo += `\n🛒 DESCRIÇÃO:\nConheça o ${produto}! Uma opção para quem procura ${beneficio}. Confira todos os detalhes!`;
-
   }else if(tipo === "Gancho de venda"){
     conteudo += "\n🔥 GANCHOS ALTERNATIVOS:\n1. Olha essa descoberta!\n2. Você precisa conhecer!\n3. Esse achadinho merece sua atenção!";
   }
 
   resultado.innerHTML = "";
-
   const texto = document.createElement("pre");
   texto.textContent = conteudo;
   texto.style.cssText = "white-space:pre-wrap;font-family:Arial;line-height:1.7;color:#f5f6fa";
-
   resultado.appendChild(texto);
-// Salvar criação no histórico
-const historico = JSON.parse(
-  localStorage.getItem("radarHistorico") || "[]"
-);
 
-historico.unshift({
-  id: Date.now(),
-  produto: produto,
-  plataforma: plataforma,
-  tipo: tipo,
-  conteudo: conteudo,
-  data: new Date().toLocaleString("pt-BR")
-});
+  // Salvar automaticamente no histórico
+  const historico = JSON.parse(localStorage.getItem("radarHistorico") || "[]");
+  historico.unshift({
+    id: Date.now(),
+    produto,
+    plataforma,
+    tipo,
+    conteudo,
+    data: new Date().toLocaleString("pt-BR")
+  });
+  localStorage.setItem("radarHistorico", JSON.stringify(historico));
+  mostrarHistorico();
+
+  const copiar = document.createElement("button");
+  copiar.textContent = "📋 Copiar conteúdo";
+  copiar.style.width = "100%";
+  copiar.style.marginTop = "15px";
+  copiar.onclick = async () => {
+    try{
+      await navigator.clipboard.writeText(conteudo);
+      alert("Conteúdo copiado!");
+    }catch(error){
+      alert("Não foi possível copiar automaticamente. Selecione e copie o texto.");
+    }
+  };
+  resultado.appendChild(copiar);
+}
+
 function mostrarHistorico(){
-
   const area = document.getElementById("listaHistorico");
+  if(!area) return;
 
-  const historico = JSON.parse(
-    localStorage.getItem("radarHistorico") || "[]"
-  );
-
-  const busca = (
-    document.getElementById("buscarHistorico")?.value || ""
-  ).toLowerCase();
-
+  const historico = JSON.parse(localStorage.getItem("radarHistorico") || "[]");
+  const busca = (document.getElementById("buscarHistorico")?.value || "").toLowerCase().trim();
   const filtrados = historico.filter(item =>
-    item.produto.toLowerCase().includes(busca)
+    String(item.produto || "").toLowerCase().includes(busca)
   );
 
   area.innerHTML = "";
-
   if(!filtrados.length){
-    area.textContent = "Nenhuma criação encontrada.";
+    area.textContent = historico.length ? "Nenhuma criação encontrada." : "Nenhuma criação salva.";
     return;
   }
 
   filtrados.forEach(item => {
-
     const card = document.createElement("div");
-
-    card.style.cssText =
-      "background:#171b25;padding:15px;margin-top:12px;border-radius:10px;border:1px solid #303747";
+    card.style.cssText = "background:#171b25;padding:15px;margin-top:12px;border-radius:10px;border:1px solid #303747";
 
     const titulo = document.createElement("h4");
     titulo.textContent = "🎬 " + item.produto;
@@ -828,30 +812,28 @@ function mostrarHistorico(){
 
     const texto = document.createElement("pre");
     texto.textContent = item.conteudo;
-    texto.style.cssText =
-      "white-space:pre-wrap;color:#f5f6fa;line-height:1.6";
+    texto.style.cssText = "white-space:pre-wrap;color:#f5f6fa;line-height:1.6";
 
     const copiar = document.createElement("button");
     copiar.textContent = "📋 Copiar roteiro";
     copiar.style.width = "100%";
-
     copiar.onclick = async () => {
-      await navigator.clipboard.writeText(item.conteudo);
-      alert("Roteiro copiado!");
+      try{
+        await navigator.clipboard.writeText(item.conteudo);
+        alert("Roteiro copiado!");
+      }catch(error){
+        alert("Não foi possível copiar automaticamente.");
+      }
     };
 
     const excluir = document.createElement("button");
     excluir.textContent = "🗑️ Excluir";
-    excluir.style.cssText =
-      "width:100%;margin-top:8px;background:#7f1d1d";
-
+    excluir.style.cssText = "width:100%;margin-top:8px;background:#7f1d1d";
     excluir.onclick = () => {
       if(!confirm("Deseja excluir esta criação?")) return;
-
-      const novos = historico.filter(h => h.id !== item.id);
-
-      localStorage.setItem("radarHistorico", JSON.stringify(novos));
-
+      const atualizados = JSON.parse(localStorage.getItem("radarHistorico") || "[]")
+        .filter(h => h.id !== item.id);
+      localStorage.setItem("radarHistorico", JSON.stringify(atualizados));
       mostrarHistorico();
     };
 
@@ -860,22 +842,8 @@ function mostrarHistorico(){
   });
 }
 
+// Carrega o histórico ao abrir a página
 mostrarHistorico();
-localStorage.setItem("radarHistorico", JSON.stringify(historico));
-
-mostrarHistorico();
-  const copiar = document.createElement("button");
-  copiar.textContent = "📋 Copiar conteúdo";
-  copiar.style.width = "100%";
-  copiar.style.marginTop = "15px";
-
-  copiar.onclick = async () => {
-    await navigator.clipboard.writeText(conteudo);
-    alert("Conteúdo copiado!");
-  };
-
-  resultado.appendChild(copiar);
-}
 </script>
 </body>
 </html>
