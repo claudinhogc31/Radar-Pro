@@ -256,6 +256,19 @@ button:disabled{opacity:.5}
     grid-template-columns: 1fr;
   }
 }
+/* CLASSIFICAÇÃO DE SIMILARIDADE */
+
+.similarity-badge {
+  background: #171b25;
+  border: 1px solid currentColor;
+  border-radius: 8px;
+  padding: 10px;
+  margin: 10px 0;
+  font-size: 13px;
+  font-weight: 700;
+  text-align: center;
+  line-height: 1.5;
+}
 </style>
 </head>
 <body>
@@ -1609,7 +1622,86 @@ if (!Array.isArray(products) || !products.length) {
 
   container.appendChild(title);
 
-  products.forEach(product => {
+  status.textContent =
+  '🧠 Comparando imagens dos produtos...';
+
+let rankedProducts = products.map(product => ({
+  ...product,
+  similaridade: null,
+  motivo: ''
+}));
+
+try {
+
+  const compareResponse = await fetch('/api/compare', {
+
+    method: 'POST',
+
+    headers: {
+      'Content-Type': 'application/json'
+    },
+
+    body: JSON.stringify({
+
+      image: imageData,
+
+      products: products.slice(0, 10).map(product => ({
+        productName: product.productName,
+        imageUrl: product.imageUrl
+      }))
+
+    })
+
+  });
+
+  const compareData = await compareResponse.json();
+
+  if (!compareResponse.ok || !compareData.success) {
+    throw new Error(
+      compareData.details ||
+      compareData.error ||
+      'Comparação indisponível'
+    );
+  }
+
+  if (Array.isArray(compareData.comparacoes)) {
+
+    compareData.comparacoes.forEach(item => {
+
+      const index = Number(item.id);
+
+      if (rankedProducts[index]) {
+
+        rankedProducts[index].similaridade =
+          item.similaridade;
+
+        rankedProducts[index].motivo =
+          item.motivo;
+
+      }
+
+    });
+
+    rankedProducts.sort((a, b) =>
+      (b.similaridade ?? -1) -
+      (a.similaridade ?? -1)
+    );
+
+  }
+
+  status.textContent =
+    '✅ Comparação visual concluída!';
+
+} catch (error) {
+
+  console.warn('Comparação visual:', error);
+
+  status.textContent =
+    '⚠️ Comparação indisponível. Exibindo busca normal.';
+
+}
+
+rankedProducts.forEach(product => {
 
     const card = document.createElement('div');
 
@@ -1630,6 +1722,59 @@ if (!Array.isArray(products) || !products.length) {
     }
 
     addInfo(product.productName || 'Produto');
+    const similarity = document.createElement('div');
+
+similarity.className = 'similarity-badge';
+
+const score = product.similaridade;
+
+if (score === null || score === undefined) {
+
+  similarity.textContent = '⚪ Não comparado';
+  similarity.style.color = '#a1a1aa';
+
+} else if (score >= 95) {
+
+  similarity.textContent =
+    '🎯 Possível produto idêntico: ' + score + '%';
+
+  similarity.style.color = '#22c55e';
+
+} else if (score >= 80) {
+
+  similarity.textContent =
+    '🟢 Muito semelhante: ' + score + '%';
+
+  similarity.style.color = '#4ade80';
+
+} else if (score >= 60) {
+
+  similarity.textContent =
+    '🟡 Semelhante: ' + score + '%';
+
+  similarity.style.color = '#facc15';
+
+} else if (score >= 40) {
+
+  similarity.textContent =
+    '🟠 Pouco semelhante: ' + score + '%';
+
+  similarity.style.color = '#fb923c';
+
+} else {
+
+  similarity.textContent =
+    '🔴 Produto diferente: ' + score + '%';
+
+  similarity.style.color = '#f87171';
+
+}
+
+card.appendChild(similarity);
+
+if (product.motivo) {
+  addInfo('🧠 Análise IA: ' + product.motivo);
+}
 
     addInfo('💰 Preço: R$ ' +
       Number(product.priceMin || 0).toFixed(2));
@@ -1673,8 +1818,6 @@ if (!Array.isArray(products) || !products.length) {
 
 }
 
-      status.textContent =
-        '✅ Pesquisa Shopee realizada com sucesso.';
 
     } catch (error) {
 
