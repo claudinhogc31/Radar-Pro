@@ -518,7 +518,41 @@ function mostrarLista(lista){
     const detalhes = document.createElement("div");
     detalhes.className = "details";
     detalhes.textContent = "Vendas: " + (p.sales || 0) + " • Nota: " + (p.ratingStar || "—");
+    // Analisador Inteligente de Produtos
+  const vendas = Number(p.sales || 0);
+  const nota = Number(p.ratingStar || 0);
+  const comissao = Number(p.commission || 0);
 
+let pontuacao = 0;
+
+if (vendas >= 1000) pontuacao += 3;
+else if (vendas >= 100) pontuacao += 2;
+else if (vendas >= 20) pontuacao += 1;
+
+if (nota >= 4.8) pontuacao += 3;
+else if (nota >= 4.5) pontuacao += 2;
+else if (nota >= 4.0) pontuacao += 1;
+
+if (comissao >= 10) pontuacao += 3;
+else if (comissao >= 5) pontuacao += 2;
+else if (comissao > 0) pontuacao += 1;
+
+let classificacao = "🔴 Baixa oportunidade";
+let cor = "#ef4444";
+
+if (pontuacao >= 7) {
+  classificacao = "🟢 Alta oportunidade";
+  cor = "#22c55e";
+} else if (pontuacao >= 4) {
+  classificacao = "🟡 Média oportunidade";
+  cor = "#eab308";
+}
+
+const analise = document.createElement("div");
+analise.textContent = classificacao;
+analise.style.cssText =
+  "margin-top:10px;padding:10px;border-radius:8px;font-weight:bold;color:" + cor +
+  ";background:#171b25;border:1px solid " + cor;
     const favorito = document.createElement("button");
     favorito.style.width = "100%";
     favorito.style.marginTop = "10px";
@@ -550,8 +584,8 @@ criarConteudo.onclick = () => {
 
   abrirModulo("studio");
 };
-
-    info.append(nome, preco, comissao, detalhes, favorito, link, criarConteudo);
+info.append(nome, preco, comissao, detalhes, analise, favorito, link, criarConteudo);
+    
     card.append(img, info);
     area.append(card);
   });
