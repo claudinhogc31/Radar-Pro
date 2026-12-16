@@ -33,12 +33,14 @@ module.exports = async (req, res) => {
   const query = `
     query ProductOffer(
       $keyword: String,
+      $listType: Int,
       $sortType: Int,
       $page: Int,
       $limit: Int
     ) {
       productOfferV2(
         keyword: $keyword,
+        listType: $listType,
         sortType: $sortType,
         page: $page,
         limit: $limit
@@ -68,9 +70,11 @@ module.exports = async (req, res) => {
 
   const variables = {
     keyword,
+    listType: 1,
     sortType: 5,
     page: 1,
-    limit: 20
+    limit: 10
+  };
   };
 
   const payload = JSON.stringify({
