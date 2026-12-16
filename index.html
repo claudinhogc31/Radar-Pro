@@ -56,11 +56,117 @@ button:disabled{opacity:.5}
   <input id="keyword" placeholder="Pesquisar produtos... (ex: creatina)">
   <button id="searchBtn" onclick="buscar()">Pesquisar</button>
  </div>
- <div id="status">Digite um produto para começar.</div>
+<div id="status">Digite um produto para começar.</div>
+
+<div style="display:flex;gap:10px;margin:20px 0;flex-wrap:wrap">
+  <button onclick="mostrarProdutos()">Todos os produtos</button>
+  <button onclick="mostrarFavoritos()" style="background:#252b3a">
+    ♥ Favoritos (<span id="favCount">0</span>)
+  </button>
+</div>
  <section class="products" id="products"></section>
 </main>
 <script>
 const dinheiro = n => Number(n || 0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+let produtosAtuais = [];
+let exibindoFavoritos = false;
+
+function obterFavoritos(){
+  return JSON.parse(localStorage.getItem("radarFavoritos") || "[]");
+}
+
+function atualizarContador(){
+  document.getElementById("favCount").textContent = obterFavoritos().length;
+}
+
+function alternarFavorito(itemId){
+  const favoritos = obterFavoritos();
+  const existe = favoritos.some(p => String(p.itemId) === String(itemId));
+
+  const atual = produtosAtuais.find(p => String(p.itemId) === String(itemId));
+  if(!atual) return;
+
+  const novos = existe
+    ? favoritos.filter(p => String(p.itemId) !== String(itemId))
+    : [...favoritos, atual];
+
+  localStorage.setItem("radarFavoritos", JSON.stringify(novos));
+  atualizarContador();
+
+  if(exibindoFavoritos) mostrarFavoritos();
+  else mostrarLista(produtosAtuais);
+}
+
+function mostrarLista(lista){
+  const area = document.getElementById("products");
+  area.innerHTML = "";
+
+  lista.forEach(p => {
+    const salvo = obterFavoritos().some(f => String(f.itemId) === String(p.itemId));
+    const card = document.createElement("article");
+    card.className = "card";
+
+    const img = document.createElement("img");
+    img.src = p.imageUrl;
+    img.alt = p.productName;
+    img.onerror = () => img.style.display = "none";
+
+    const info = document.createElement("div");
+    info.className = "info";
+
+    const nome = document.createElement("div");
+    nome.className = "name";
+    nome.textContent = p.productName;
+
+    const preco = document.createElement("div");
+    preco.className = "price";
+    preco.textContent = dinheiro(p.priceMin);
+
+    const comissao = document.createElement("div");
+    comissao.className = "commission";
+    comissao.textContent = "Comissão: " + dinheiro(p.commission);
+
+    const detalhes = document.createElement("div");
+    detalhes.className = "details";
+    detalhes.textContent = "Vendas: " + (p.sales || 0) + " • Nota: " + (p.ratingStar || "—");
+
+    const favorito = document.createElement("button");
+    favorito.style.width = "100%";
+    favorito.style.marginTop = "10px";
+    favorito.style.background = salvo ? "#9f1239" : "#303747";
+    favorito.textContent = salvo ? "♥ Salvo nos favoritos" : "♡ Adicionar aos favoritos";
+    favorito.onclick = () => alternarFavorito(p.itemId);
+
+    const link = document.createElement("a");
+    link.href = p.offerLink || p.productLink || "#";
+    link.target = "_blank";
+    link.rel = "noopener noreferrer";
+    link.textContent = "Ver na Shopee";
+
+    info.append(nome, preco, comissao, detalhes, favorito, link);
+    card.append(img, info);
+    area.append(card);
+  });
+}
+
+function mostrarProdutos(){
+  exibindoFavoritos = false;
+  document.getElementById("status").textContent = "Resultados da pesquisa";
+  mostrarLista(produtosAtuais);
+}
+
+function mostrarFavoritos(){
+  exibindoFavoritos = true;
+  const favoritos = obterFavoritos();
+  document.getElementById("status").textContent = favoritos.length + " produtos favoritos";
+  mostrarLista(favoritos);
+  if(!favoritos.length){
+    document.getElementById("products").innerHTML =
+      '<div class="empty">Você ainda não salvou produtos.</div>';
+  }
+}
+
+atualizarContador();
 
 async function buscar(){
  const keyword=document.getElementById("keyword").value.trim();
