@@ -521,7 +521,7 @@ function mostrarLista(lista){
     // Analisador Inteligente de Produtos
   const vendas = Number(p.sales || 0);
   const nota = Number(p.ratingStar || 0);
-  const comissao = Number(p.commission || 0);
+  const Valorcomissao = Number(p.commission || 0);
 
 let pontuacao = 0;
 
@@ -533,9 +533,9 @@ if (nota >= 4.8) pontuacao += 3;
 else if (nota >= 4.5) pontuacao += 2;
 else if (nota >= 4.0) pontuacao += 1;
 
-if (comissao >= 10) pontuacao += 3;
-else if (comissao >= 5) pontuacao += 2;
-else if (comissao > 0) pontuacao += 1;
+if (Valorcomissao >= 10) pontuacao += 3;
+else if (Valorcomissao >= 5) pontuacao += 2;
+else if (Valorcomissao > 0) pontuacao += 1;
 
 let classificacao = "🔴 Baixa oportunidade";
 let cor = "#ef4444";
