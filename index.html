@@ -151,7 +151,57 @@ button:disabled{opacity:.5}
 </div>
 </section>
 
-<h1>Radar de Produtos</h1>
+</section>
+
+<section id="moduloStudio" style="display:none">
+  <h1>Studio IA</h1>
+  <p class="sub">Seu laboratório de criação de anúncios e vídeos que vendem.</p>
+
+  <div class="stat">
+    <h3>🎯 Criador de conteúdo</h3>
+
+    <label>Nome do produto</label>
+    <input id="studioProduto"
+      placeholder="Ex: Colcha de casal"
+      style="width:100%;margin:10px 0">
+
+    <label>Plataforma</label>
+    <select id="studioPlataforma"
+      style="width:100%;padding:14px;background:#171b25;color:white;border:1px solid #303747;border-radius:10px;margin:10px 0">
+      <option>Shopee Vídeos</option>
+      <option>Instagram Reels</option>
+      <option>TikTok</option>
+      <option>Facebook Ads</option>
+    </select>
+
+    <label>Tipo de conteúdo</label>
+    <select id="studioTipo"
+      style="width:100%;padding:14px;background:#171b25;color:white;border:1px solid #303747;border-radius:10px;margin:10px 0">
+      <option>Gancho de venda</option>
+      <option>Roteiro de 10 segundos</option>
+      <option>Roteiro de 15 segundos</option>
+      <option>Roteiro de 30 segundos</option>
+      <option>CTA de conversão</option>
+      <option>Descrição do produto</option>
+    </select>
+
+    <label>Características do produto</label>
+    <textarea id="studioDetalhes"
+      placeholder="Descreva benefícios, materiais, diferenciais..."
+      style="width:100%;min-height:100px;background:#171b25;color:white;border:1px solid #303747;border-radius:10px;padding:12px;margin:10px 0"></textarea>
+
+    <button onclick="gerarConteudo()" style="width:100%;margin-top:12px">
+      ✨ Gerar conteúdo
+    </button>
+  </div>
+
+  <div class="stat" style="margin-top:20px">
+    <h3>Resultado da criação</h3>
+    <div id="studioResultado">
+      Seu conteúdo aparecerá aqui.
+    </div>
+  </div>
+</section>
  <h1>Radar de Produtos</h1>
  <p class="sub">Encontre oportunidades e descubra suas comissões.</p>
 
