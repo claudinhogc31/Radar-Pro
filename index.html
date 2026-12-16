@@ -168,80 +168,57 @@ function mostrarFavoritos(){
 
 atualizarContador();
 
+
 async function buscar(){
- const keyword=document.getElementById("keyword").value.trim();
- const status=document.getElementById("status");
- const btn=document.getElementById("searchBtn");
- const area=document.getElementById("products");
+ const keyword = document.getElementById("keyword").value.trim();
+ const status = document.getElementById("status");
+ const btn = document.getElementById("searchBtn");
 
- if(!keyword){status.textContent="Digite um produto para pesquisar.";return;}
+ if(!keyword){
+   status.textContent = "Digite um produto para pesquisar.";
+   return;
+ }
 
- btn.disabled=true;
- status.textContent="Buscando produtos na Shopee...";
- area.innerHTML="";
+ btn.disabled = true;
+ status.textContent = "Buscando produtos na Shopee...";
+ document.getElementById("products").innerHTML = "";
 
- try{
-  const response=await fetch("/api/products?keyword="+encodeURIComponent(keyword));
-  const data=await response.json();
+ try {
+   const response = await fetch("/api/products?keyword=" + encodeURIComponent(keyword));
+   const data = await response.json();
 
-  if(!response.ok || !data.success) throw new Error(data.error || "Erro na consulta");
+   if(!response.ok || !data.success){
+     throw new Error(data.error || "Erro na consulta");
+   }
 
-  const produtos=data.products || [];
-  document.getElementById("total").textContent=produtos.length;
-  document.getElementById("highest").textContent=dinheiro(Math.max(0,...produtos.map(p=>Number(p.commission))));
-  document.getElementById("sales").textContent=produtos.reduce((s,p)=>s+Number(p.sales||0),0).toLocaleString("pt-BR");
+   produtosAtuais = data.products || [];
+   exibindoFavoritos = false;
 
-  if(!produtos.length){
-   area.innerHTML='<div class="empty">Nenhum produto encontrado.</div>';
-  }
+   document.getElementById("total").textContent = produtosAtuais.length;
+   document.getElementById("highest").textContent =
+     dinheiro(Math.max(0, ...produtosAtuais.map(p => Number(p.commission))));
 
-  produtos.forEach(p=>{
-   const card=document.createElement("article");
-   card.className="card";
-   const img=document.createElement("img");
-   img.src=p.imageUrl;
-   img.alt=p.productName;
-   img.loading="lazy";
-   img.onerror=()=>img.style.display="none";
+   document.getElementById("sales").textContent =
+     produtosAtuais.reduce((s,p) => s + Number(p.sales || 0), 0).toLocaleString("pt-BR");
 
-   const info=document.createElement("div");
-   info.className="info";
-   const nome=document.createElement("div");
-   nome.className="name";
-   nome.textContent=p.productName;
+   status.textContent = produtosAtuais.length + " produtos encontrados.";
+   mostrarLista(produtosAtuais);
+   atualizarContador();
 
-   const preco=document.createElement("div");
-   preco.className="price";
-   preco.textContent=dinheiro(p.priceMin);
+   if(!produtosAtuais.length){
+     document.getElementById("products").innerHTML =
+       '<div class="empty">Nenhum produto encontrado.</div>';
+   }
 
-   const comissao=document.createElement("div");
-   comissao.className="commission";
-   comissao.textContent="Comissão: "+dinheiro(p.commission);
-
-   const detalhes=document.createElement("div");
-   detalhes.className="details";
-   detalhes.textContent="Comissão "+(Number(p.commissionRate)*100).toFixed(0)+"% • "+Number(p.sales||0)+" vendas • Nota "+(p.ratingStar||"—")+" • "+(p.shopName||"");
-
-   const link=document.createElement("a");
-   link.href=p.offerLink || p.productLink || "#";
-   link.target="_blank";
-   link.rel="noopener noreferrer";
-   link.textContent="Ver na Shopee";
-
-   info.append(nome,preco,comissao,detalhes,link);
-   card.append(img,info);
-   area.append(card);
-  });
-
-  status.textContent=produtos.length+" produtos encontrados.";
- }catch(error){
-  status.textContent="Não foi possível buscar: "+error.message;
- }finally{
-  btn.disabled=false;
+ } catch(error) {
+   status.textContent = "Não foi possível buscar: " + error.message;
+ } finally {
+   btn.disabled = false;
  }
 }
 
-document.getElementById("keyword").addEventListener("keydown",e=>{
+
+("keydown",e=>{
  if(e.key==="Enter") buscar();
 });
 </script>
