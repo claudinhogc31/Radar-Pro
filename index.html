@@ -516,8 +516,27 @@ function mostrarLista(lista){
     link.target = "_blank";
     link.rel = "noopener noreferrer";
     link.textContent = "Ver na Shopee";
+    const criarConteudo = document.createElement("button");
+criarConteudo.textContent = "✨ Criar conteúdo";
+criarConteudo.style.width = "100%";
+criarConteudo.style.marginTop = "10px";
 
-    info.append(nome, preco, comissao, detalhes, favorito, link);
+criarConteudo.onclick = () => {
+  document.getElementById("studioProduto").value = p.productName;
+
+  document.getElementById("studioDetalhes").value =
+    "Preço: " + dinheiro(p.priceMin) +
+    " | Comissão: " + dinheiro(p.commission) +
+    " | Vendas: " + (p.sales || 0) +
+    " | Avaliação: " + (p.ratingStar || "—");
+
+  document.getElementById("studioPlataforma").value = "Shopee Vídeos";
+  document.getElementById("studioTipo").value = "Roteiro de 15 segundos";
+
+  abrirModulo("studio");
+};
+
+    info.append(nome, preco, comissao, detalhes, favorito, link, criarConteudo);
     card.append(img, info);
     area.append(card);
   });
