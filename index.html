@@ -302,45 +302,8 @@ function mostrarCriativos(){
     area.append(card);
   });
 }
-
-  area.innerHTML = "";
-
-  criativos.forEach(c => {
-    const card = document.createElement("div");
-    card.style.cssText = "padding:15px;margin-top:12px;background:#171b25;border:1px solid #303747;border-radius:10px";
-
-    const titulo = document.createElement("h4");
-    titulo.textContent = c.nome;
-
-    const plataforma = document.createElement("p");
-    plataforma.className = "details";
-    plataforma.textContent = c.plataforma + " • " + c.data;
-
-    const gancho = document.createElement("p");
-    gancho.textContent = "Gancho: " + (c.gancho || "Não informado");
-
-    const notas = document.createElement("p");
-    notas.textContent = "Observações: " + (c.notas || "Nenhuma");
-
-    card.append(titulo, plataforma, gancho, notas);
-
-    if(c.link){
-      const link = document.createElement("a");
-      link.href = c.link;
-      link.target = "_blank";
-      link.rel = "noopener noreferrer";
-      link.textContent = "Abrir anúncio";
-      card.append(link);
-    }
-
-    const excluir = document.createElement("button");
-    excluir.textContent = "Excluir referência";
-    excluir.style.cssText = "width:100%;margin-top:12px;background:#7f1d1d";
-    excluir.onclick = () => excluirCriativo(c.id);
-
-    card.append(excluir);
-    area.append(card);
-  });
+function mostrarCriativos(){
+  // função completa já existente
 }
 
 function excluirCriativo(id){
