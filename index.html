@@ -198,6 +198,21 @@ button:disabled{opacity:.5}
       Seu conteúdo aparecerá aqui.
     </div>
   </div>
+  <div class="stat" style="margin-top:20px">
+  <h3>📚 Histórico de Criações</h3>
+
+  <input
+    type="search"
+    id="buscarHistorico"
+    placeholder="Pesquisar por produto..."
+    oninput="mostrarHistorico()"
+    style="width:100%;margin:12px 0"
+  >
+
+  <div id="listaHistorico">
+    Nenhuma criação salva.
+  </div>
+</div>
 </section>
  <h1>Radar de Produtos</h1>
  <p class="sub">Encontre oportunidades e descubra suas comissões.</p>
@@ -728,7 +743,93 @@ Confira agora e aproveite!
   texto.style.cssText = "white-space:pre-wrap;font-family:Arial;line-height:1.7;color:#f5f6fa";
 
   resultado.appendChild(texto);
+// Salvar criação no histórico
+const historico = JSON.parse(
+  localStorage.getItem("radarHistorico") || "[]"
+);
 
+historico.unshift({
+  id: Date.now(),
+  produto: produto,
+  plataforma: plataforma,
+  tipo: tipo,
+  conteudo: conteudo,
+  data: new Date().toLocaleString("pt-BR")
+});
+function mostrarHistorico(){
+
+  const area = document.getElementById("listaHistorico");
+
+  const historico = JSON.parse(
+    localStorage.getItem("radarHistorico") || "[]"
+  );
+
+  const busca = (
+    document.getElementById("buscarHistorico")?.value || ""
+  ).toLowerCase();
+
+  const filtrados = historico.filter(item =>
+    item.produto.toLowerCase().includes(busca)
+  );
+
+  area.innerHTML = "";
+
+  if(!filtrados.length){
+    area.textContent = "Nenhuma criação encontrada.";
+    return;
+  }
+
+  filtrados.forEach(item => {
+
+    const card = document.createElement("div");
+
+    card.style.cssText =
+      "background:#171b25;padding:15px;margin-top:12px;border-radius:10px;border:1px solid #303747";
+
+    const titulo = document.createElement("h4");
+    titulo.textContent = "🎬 " + item.produto;
+
+    const data = document.createElement("small");
+    data.textContent = item.plataforma + " • " + item.data;
+
+    const texto = document.createElement("pre");
+    texto.textContent = item.conteudo;
+    texto.style.cssText =
+      "white-space:pre-wrap;color:#f5f6fa;line-height:1.6";
+
+    const copiar = document.createElement("button");
+    copiar.textContent = "📋 Copiar roteiro";
+    copiar.style.width = "100%";
+
+    copiar.onclick = async () => {
+      await navigator.clipboard.writeText(item.conteudo);
+      alert("Roteiro copiado!");
+    };
+
+    const excluir = document.createElement("button");
+    excluir.textContent = "🗑️ Excluir";
+    excluir.style.cssText =
+      "width:100%;margin-top:8px;background:#7f1d1d";
+
+    excluir.onclick = () => {
+      if(!confirm("Deseja excluir esta criação?")) return;
+
+      const novos = historico.filter(h => h.id !== item.id);
+
+      localStorage.setItem("radarHistorico", JSON.stringify(novos));
+
+      mostrarHistorico();
+    };
+
+    card.append(titulo, data, texto, copiar, excluir);
+    area.appendChild(card);
+  });
+}
+
+mostrarHistorico();
+localStorage.setItem("radarHistorico", JSON.stringify(historico));
+
+mostrarHistorico();
   const copiar = document.createElement("button");
   copiar.textContent = "📋 Copiar conteúdo";
   copiar.style.width = "100%";
