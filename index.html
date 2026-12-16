@@ -81,6 +81,42 @@ button:disabled{opacity:.5}
   <div id="conteudoAnuncios" class="stat">
     Selecione uma plataforma para começar.
   </div>
+  
+<div class="stat" style="margin-top:20px">
+  <h3>＋ Salvar novo criativo</h3>
+
+  <input id="criativoNome"
+    placeholder="Nome do produto ou anúncio"
+    style="width:100%;margin-bottom:12px">
+
+  <select id="criativoPlataforma"
+    style="width:100%;padding:14px;background:#171b25;color:white;border:1px solid #303747;border-radius:10px;margin-bottom:12px">
+    <option value="Meta Ads">Meta Ads</option>
+    <option value="Shopee Ads">Shopee Ads</option>
+  </select>
+
+  <input id="criativoLink"
+    placeholder="Link do anúncio"
+    style="width:100%;margin-bottom:12px">
+
+  <textarea id="criativoGancho"
+    placeholder="Qual é o gancho de venda?"
+    style="width:100%;min-height:80px;background:#171b25;color:white;border:1px solid #303747;border-radius:10px;padding:12px;margin-bottom:12px"></textarea>
+
+  <textarea id="criativoNotas"
+    placeholder="Observações e ideias..."
+    style="width:100%;min-height:80px;background:#171b25;color:white;border:1px solid #303747;border-radius:10px;padding:12px;margin-bottom:12px"></textarea>
+
+  <button onclick="salvarCriativo()" style="width:100%">
+    Salvar no Banco de Criativos
+  </button>
+</div>
+
+<div class="stat" style="margin-top:15px">
+  <h3>Meus criativos salvos</h3>
+  <div id="listaCriativos">Nenhuma referência salva.</div>
+</div>
+
 </section>
 
  <h1>Radar de Produtos</h1>
@@ -133,6 +169,115 @@ function abrirModulo(modulo){
   document.getElementById("navAnuncios").style.background =
     modulo === "anuncios" ? "#8b5cf6" : "#303747";
 }
+
+function obterCriativos(){
+  return JSON.parse(localStorage.getItem("radarCriativos") || "[]");
+}
+
+function salvarCriativo(){
+  const nome = document.getElementById("criativoNome").value.trim();
+  const plataforma = document.getElementById("criativoPlataforma").value;
+  const link = document.getElementById("criativoLink").value.trim();
+  const gancho = document.getElementById("criativoGancho").value.trim();
+  const notas = document.getElementById("criativoNotas").value.trim();
+
+  if(!nome){
+    alert("Informe o nome do produto ou anúncio.");
+    return;
+  }
+
+  if(link){
+    try{
+      const url = new URL(link);
+      if(!["http:","https:"].includes(url.protocol)) throw new Error();
+    }catch{
+      alert("Informe um link válido começando com https://");
+      return;
+    }
+  }
+
+  const criativos = obterCriativos();
+
+  criativos.unshift({
+    id: Date.now(),
+    nome,
+    plataforma,
+    link,
+    gancho,
+    notas,
+    data: new Date().toLocaleString("pt-BR")
+  });
+
+  localStorage.setItem("radarCriativos", JSON.stringify(criativos));
+
+  document.getElementById("criativoNome").value = "";
+  document.getElementById("criativoLink").value = "";
+  document.getElementById("criativoGancho").value = "";
+  document.getElementById("criativoNotas").value = "";
+
+  mostrarCriativos();
+  alert("Criativo salvo com sucesso!");
+}
+
+function mostrarCriativos(){
+  const area = document.getElementById("listaCriativos");
+  const criativos = obterCriativos();
+
+  if(!area) return;
+
+  if(!criativos.length){
+    area.textContent = "Nenhuma referência salva.";
+    return;
+  }
+
+  area.innerHTML = "";
+
+  criativos.forEach(c => {
+    const card = document.createElement("div");
+    card.style.cssText = "padding:15px;margin-top:12px;background:#171b25;border:1px solid #303747;border-radius:10px";
+
+    const titulo = document.createElement("h4");
+    titulo.textContent = c.nome;
+
+    const plataforma = document.createElement("p");
+    plataforma.className = "details";
+    plataforma.textContent = c.plataforma + " • " + c.data;
+
+    const gancho = document.createElement("p");
+    gancho.textContent = "Gancho: " + (c.gancho || "Não informado");
+
+    const notas = document.createElement("p");
+    notas.textContent = "Observações: " + (c.notas || "Nenhuma");
+
+    card.append(titulo, plataforma, gancho, notas);
+
+    if(c.link){
+      const link = document.createElement("a");
+      link.href = c.link;
+      link.target = "_blank";
+      link.rel = "noopener noreferrer";
+      link.textContent = "Abrir anúncio";
+      card.append(link);
+    }
+
+    const excluir = document.createElement("button");
+    excluir.textContent = "Excluir referência";
+    excluir.style.cssText = "width:100%;margin-top:12px;background:#7f1d1d";
+    excluir.onclick = () => excluirCriativo(c.id);
+
+    card.append(excluir);
+    area.append(card);
+  });
+}
+
+function excluirCriativo(id){
+  if(!confirm("Deseja excluir esta referência?")) return;
+
+  const atualizados = obterCriativos().filter(c => c.id !== id);
+  localStorage.setItem("radarCriativos", JSON.stringify(atualizados));
+  mostrarCriativos();
+}
+
 
 function abrirPlataforma(plataforma){
   const conteudo = document.getElementById("conteudoAnuncios");
@@ -192,6 +337,7 @@ function obterFavoritos(){
 function atualizarContador(){
   document.getElementById("favCount").textContent = obterFavoritos().length;
 }
+mostrarCriativos();
 
 function alternarFavorito(itemId){
   const favoritos = obterFavoritos();
