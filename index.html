@@ -228,7 +228,31 @@ button:disabled{opacity:.5}
   <button id="searchBtn" onclick="buscar()">Pesquisar</button>
  </div>
 <div id="status">Digite um produto para começar.</div>
+<div class="stat" style="margin:20px 0">
+  <h3>📈 Monitor de Crescimento</h3>
+  <p class="sub">Acompanhe a evolução dos produtos monitorados.</p>
 
+  <div class="stats">
+    <div class="stat">
+      <small>Produtos monitorados</small>
+      <strong id="totalMonitorados">0</strong>
+    </div>
+
+    <div class="stat">
+      <small>Em crescimento</small>
+      <strong id="emCrescimento">0</strong>
+    </div>
+
+    <div class="stat">
+      <small>Observações registradas</small>
+      <strong id="totalObservacoes">0</strong>
+    </div>
+  </div>
+
+  <div id="listaMonitoramento">
+    Nenhum produto monitorado ainda.
+  </div>
+</div>
 <div style="display:flex;gap:10px;margin:20px 0;flex-wrap:wrap">
   <button onclick="mostrarProdutos()">Todos os produtos</button>
   <button onclick="mostrarFavoritos()" style="background:#252b3a">
@@ -606,7 +630,92 @@ function mostrarFavoritos(){
 
 atualizarContador();
 
+function mostrarMonitoramento(){
 
+  const dados = JSON.parse(
+    localStorage.getItem("radarMonitoramento") || "{}"
+  );
+
+  const produtos = Object.values(dados);
+
+  const totalObservacoes = produtos.reduce(
+    (total, p) => total + p.historico.length, 0
+  );
+
+  let crescimento = 0;
+
+  produtos.forEach(p => {
+    const h = p.historico;
+
+    if(h.length >= 2){
+      const atual = h[h.length - 1].vendas;
+      const anterior = h[h.length - 2].vendas;
+
+      if(atual > anterior) crescimento++;
+    }
+  });
+
+  document.getElementById("totalMonitorados").textContent =
+    produtos.length;
+
+  document.getElementById("emCrescimento").textContent =
+    crescimento;
+
+  document.getElementById("totalObservacoes").textContent =
+    totalObservacoes;
+
+  const area = document.getElementById("listaMonitoramento");
+
+  area.innerHTML = "";
+
+  if(!produtos.length){
+    area.textContent = "Nenhum produto monitorado ainda.";
+    return;
+  }
+
+  produtos.forEach(p => {
+
+    const h = p.historico;
+    const atual = h[h.length - 1];
+    const anterior = h.length >= 2 ? h[h.length - 2] : null;
+
+    let tendencia = "⚪ Aguardando nova consulta";
+
+    if(anterior){
+      if(atual.vendas > anterior.vendas){
+        tendencia = "🟢 Em crescimento";
+      }else if(atual.vendas < anterior.vendas){
+        tendencia = "🔴 Em queda";
+      }else{
+        tendencia = "🟡 Estável";
+      }
+    }
+
+    const card = document.createElement("div");
+
+    card.style.cssText =
+      "padding:15px;margin-top:12px;background:#171b25;border:1px solid #303747;border-radius:10px";
+
+    const titulo = document.createElement("h4");
+    titulo.textContent = p.nome;
+
+    const vendas = document.createElement("p");
+    vendas.textContent = "Vendas atuais: " + atual.vendas;
+
+    const comissao = document.createElement("p");
+    comissao.textContent = "Comissão: " + dinheiro(atual.comissao);
+
+    const avaliacao = document.createElement("p");
+    avaliacao.textContent = "Avaliação: " + atual.avaliacao;
+
+    const status = document.createElement("strong");
+    status.textContent = tendencia;
+
+    card.append(titulo, vendas, comissao, avaliacao, status);
+
+    area.appendChild(card);
+  });
+}
 async function buscar(){
  const keyword = document.getElementById("keyword").value.trim();
  const status = document.getElementById("status");
@@ -630,6 +739,36 @@ async function buscar(){
    }
 
    produtosAtuais = data.products || [];
+   // Registrar histórico do monitoramento
+const monitoramento = JSON.parse(
+  localStorage.getItem("radarMonitoramento") || "{}"
+);
+
+produtosAtuais.forEach(p => {
+  const id = String(p.itemId);
+
+  if (!monitoramento[id]) {
+    monitoramento[id] = {
+      nome: p.productName,
+      historico: []
+    };
+  }
+
+  monitoramento[id].nome = p.productName;
+
+  monitoramento[id].historico.push({
+    data: new Date().toLocaleString("pt-BR"),
+    vendas: Number(p.sales || 0),
+    comissao: Number(p.commission || 0),
+    avaliacao: Number(p.ratingStar || 0)
+  });
+});
+
+localStorage.setItem(
+  "radarMonitoramento",
+  JSON.stringify(monitoramento)
+);
+mostrarMonitoramento();
    exibindoFavoritos = false;
 
    document.getElementById("total").textContent = produtosAtuais.length;
@@ -847,3 +986,4 @@ mostrarHistorico();
 </script>
 </body>
 </html>
+
