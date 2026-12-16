@@ -57,7 +57,7 @@ button:disabled{opacity:.5}
   <button onclick="abrirModulo('studio')" id="navStudio">
     Studio IA
   </button>
-  <button onclick="abrirModulo('videoIA')">
+  <button onclick="abrirModulo('videoIA')" id="navVideoIA" style="background:#303747">
   🎬 VIDEO IA
 </button>
 </nav>
@@ -217,6 +217,55 @@ button:disabled{opacity:.5}
   </div>
 </div>
 </section>
+ 
+<section id="moduloVideoIA" style="display:none">
+  <h1>🎬 VIDEO IA — Fábrica de Vídeos</h1>
+  <p class="sub">Prepare materiais para vídeos promocionais dos seus produtos.</p>
+  <div class="stat">
+    <h3>1. Escolha o formato</h3>
+    <div style="display:flex;gap:10px;flex-wrap:wrap">
+      <button type="button" onclick="selecionarModeloVideo('fotos')">📸 Vídeo com fotos</button>
+      <button type="button" onclick="selecionarModeloVideo('avatar')" style="background:#303747">🧑‍💼 Apresentador virtual</button>
+    </div>
+    <p id="videoModeloStatus" class="sub" style="margin:14px 0 0">Selecione um formato para começar.</p>
+  </div>
+  <div class="stat" style="margin-top:15px">
+    <h3>2. Dados do produto</h3>
+    <label for="videoProduto">Nome do produto</label>
+    <input id="videoProduto" placeholder="Ex.: Whey Protein 900g" style="width:100%;margin:8px 0 14px">
+    <label for="videoBeneficios">Características e benefícios</label>
+    <textarea id="videoBeneficios" placeholder="Descreva os diferenciais reais do produto..." style="width:100%;min-height:90px;background:#171b25;color:white;border:1px solid #303747;border-radius:10px;padding:12px;margin:8px 0 14px"></textarea>
+    <label for="videoDuracao">Duração desejada</label>
+    <select id="videoDuracao" style="width:100%;padding:14px;background:#171b25;color:white;border:1px solid #303747;border-radius:10px;margin:8px 0">
+      <option value="15">15 segundos</option><option value="30">30 segundos</option><option value="10">10 segundos</option>
+    </select>
+  </div>
+  <div id="videoFotosArea" class="stat" style="display:none;margin-top:15px">
+    <h3>3. Adicione fotos do produto</h3>
+    <input id="videoFotos" type="file" accept="image/*" multiple onchange="mostrarFotosVideo()" style="width:100%;padding:12px;background:#171b25;color:white;border:1px solid #303747;border-radius:10px">
+    <p class="sub" style="margin:10px 0">Selecione imagens que você tem autorização para usar.</p>
+    <div id="videoFotosPreview" class="products"></div>
+  </div>
+  <div id="videoAvatarArea" class="stat" style="display:none;margin-top:15px">
+    <h3>3. Apresentador virtual</h3>
+    <p>Esta área ficará preparada para conectar um serviço de avatar IA. A geração do apresentador e a sincronização labial dependem de uma API externa.</p>
+    <label for="videoEstiloAvatar">Estilo desejado</label>
+    <select id="videoEstiloAvatar" style="width:100%;padding:14px;background:#171b25;color:white;border:1px solid #303747;border-radius:10px;margin-top:8px">
+      <option>Apresentador profissional</option><option>Apresentadora descontraída</option><option>Influenciador estilo UGC</option>
+    </select>
+  </div>
+  <div class="stat" style="margin-top:15px">
+    <h3>4. Roteiro do vídeo</h3>
+    <button type="button" onclick="gerarRoteiroVideo()" style="width:100%">✨ Gerar roteiro base</button>
+    <pre id="videoRoteiro" style="white-space:pre-wrap;line-height:1.6;color:#f5f6fa;margin-top:15px">O roteiro aparecerá aqui.</pre>
+    <button type="button" onclick="copiarRoteiroVideo()" style="width:100%;background:#303747">📋 Copiar roteiro</button>
+  </div>
+  <div class="stat" style="margin-top:15px">
+    <h3>Próxima integração</h3>
+    <p>Esta primeira versão organiza as fotos e o roteiro. A renderização de vídeo MP4/WebM, narração automática e o avatar real ainda precisam ser conectados a um serviço de geração de vídeo.</p>
+  </div>
+</section>
+
  <h1>Radar de Produtos</h1>
  <p class="sub">Encontre oportunidades e descubra suas comissões.</p>
 
@@ -266,42 +315,87 @@ button:disabled{opacity:.5}
 </main>
 <script>
 
+function selecionarModeloVideo(modelo){
+  document.getElementById("videoFotosArea").style.display = modelo === "fotos" ? "block" : "none";
+  document.getElementById("videoAvatarArea").style.display = modelo === "avatar" ? "block" : "none";
+  document.getElementById("videoModeloStatus").textContent =
+    modelo === "fotos"
+      ? "Modo selecionado: vídeo com fotos. Adicione imagens do produto abaixo."
+      : "Modo selecionado: apresentador virtual. A conexão com o serviço de avatar será implementada em uma próxima etapa.";
+}
+
+function mostrarFotosVideo(){
+  const arquivos = Array.from(document.getElementById("videoFotos").files || []);
+  const area = document.getElementById("videoFotosPreview");
+  area.innerHTML = "";
+  arquivos.forEach(arquivo => {
+    if(!arquivo.type.startsWith("image/")) return;
+    const img = document.createElement("img");
+    img.src = URL.createObjectURL(arquivo);
+    img.alt = arquivo.name;
+    const card = document.createElement("div");
+    card.className = "card";
+    const info = document.createElement("div");
+    info.className = "info";
+    info.textContent = arquivo.name;
+    card.append(img, info);
+    area.appendChild(card);
+  });
+}
+
+function gerarRoteiroVideo(){
+  const produto = document.getElementById("videoProduto").value.trim();
+  const beneficios = document.getElementById("videoBeneficios").value.trim();
+  const duracao = Number(document.getElementById("videoDuracao").value);
+  const fotosAtivo = document.getElementById("videoFotosArea").style.display === "block";
+  const avatarAtivo = document.getElementById("videoAvatarArea").style.display === "block";
+  if(!fotosAtivo && !avatarAtivo) return alert("Escolha primeiro um formato de vídeo.");
+  if(!produto) return alert("Informe o nome do produto.");
+  const detalhe = beneficios || "mostre os detalhes e características reais do produto";
+  let roteiro = "ROTEIRO BASE — " + duracao + " SEGUNDOS\nProduto: " + produto + "\n\n";
+  roteiro += "0–3s | GANCHO\n“Olha o que eu encontrei: " + produto + "!”\n\n";
+  if(duracao === 10){
+    roteiro += "3–7s | APRESENTAÇÃO\n" + detalhe + "\n\n7–10s | CTA\n“Confira os detalhes no carrinho!”";
+  } else if(duracao === 15){
+    roteiro += "3–11s | APRESENTAÇÃO\n" + detalhe + "\n\n11–15s | CTA\n“Gostou? Toque no carrinho e confira!”";
+  } else {
+    roteiro += "3–22s | APRESENTAÇÃO\n" + detalhe + "\nMostre diferentes ângulos e detalhes, sem afirmar características não confirmadas.\n\n22–30s | CTA\n“Confira o produto e veja todos os detalhes no carrinho!”";
+  }
+  document.getElementById("videoRoteiro").textContent = roteiro;
+}
+
+async function copiarRoteiroVideo(){
+  const texto = document.getElementById("videoRoteiro").textContent;
+  if(!texto || texto === "O roteiro aparecerá aqui.") return alert("Gere um roteiro primeiro.");
+  try { await navigator.clipboard.writeText(texto); alert("Roteiro copiado!"); }
+  catch(error) { alert("Não foi possível copiar automaticamente. Selecione e copie o roteiro."); }
+}
+
 function abrirModulo(modulo){
   const anuncios = document.getElementById("moduloAnuncios");
   const studio = document.getElementById("moduloStudio");
+  const videoIA = document.getElementById("moduloVideoIA");
   const produtos = document.querySelector("main > h1");
-
   const elementosProdutos = [
     document.querySelector("main > .sub"),
     document.querySelector("main > .stats"),
     document.querySelector("main > .search"),
     document.getElementById("status"),
+    document.getElementById("monitorCrescimento"),
+    document.getElementById("acoesProdutos"),
     document.getElementById("products")
   ];
-
-  anuncios.style.display =
-    modulo === "anuncios" ? "block" : "none";
-
-  studio.style.display =
-    modulo === "studio" ? "block" : "none";
-
-  produtos.style.display =
-    modulo === "produtos" ? "block" : "none";
-
+  anuncios.style.display = modulo === "anuncios" ? "block" : "none";
+  studio.style.display = modulo === "studio" ? "block" : "none";
+  videoIA.style.display = modulo === "videoIA" ? "block" : "none";
+  produtos.style.display = modulo === "produtos" ? "block" : "none";
   elementosProdutos.forEach(el => {
-    if(el){
-      el.style.display = modulo === "produtos" ? "" : "none";
-    }
+    if(el) el.style.display = modulo === "produtos" ? "" : "none";
   });
-
-  document.getElementById("navProdutos").style.background =
-    modulo === "produtos" ? "#8b5cf6" : "#303747";
-
-  document.getElementById("navAnuncios").style.background =
-    modulo === "anuncios" ? "#8b5cf6" : "#303747";
-
-  document.getElementById("navStudio").style.background =
-    modulo === "studio" ? "#8b5cf6" : "#303747";
+  document.getElementById("navProdutos").style.background = modulo === "produtos" ? "#8b5cf6" : "#303747";
+  document.getElementById("navAnuncios").style.background = modulo === "anuncios" ? "#8b5cf6" : "#303747";
+  document.getElementById("navStudio").style.background = modulo === "studio" ? "#8b5cf6" : "#303747";
+  document.getElementById("navVideoIA").style.background = modulo === "videoIA" ? "#8b5cf6" : "#303747";
 }
 
 function obterCriativos(){
