@@ -202,6 +202,60 @@ button:disabled{opacity:.5}
     padding: 15px;
   }
 }
+/* RESULTADOS DO RADAR VISUAL */
+
+#radarShopeeResults {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 20px;
+}
+
+#radarShopeeResults h3 {
+  grid-column: 1 / -1;
+  color: #a78bfa;
+}
+
+.visual-product-card {
+  background: #09090f;
+  border: 1px solid #312e81;
+  border-radius: 14px;
+  padding: 12px;
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.visual-product-card img {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: contain;
+  border-radius: 10px;
+  background: #ffffff;
+}
+
+.visual-product-card p {
+  font-size: 13px;
+  line-height: 1.5;
+  margin: 8px 0;
+}
+
+.visual-product-link {
+  display: block;
+  background: #ee4d2d;
+  color: #ffffff;
+  text-align: center;
+  padding: 12px 6px;
+  border-radius: 8px;
+  text-decoration: none;
+  font-size: 13px;
+  margin-top: 12px;
+}
+
+@media (max-width: 360px) {
+  #radarShopeeResults {
+    grid-template-columns: 1fr;
+  }
+}
 </style>
 </head>
 <body>
@@ -242,6 +296,7 @@ button:disabled{opacity:.5}
   </div>
 
   <div id="radarVisualResult"></div>
+  <div id="radarShopeeResults"></div>
 
 </section> 
 
@@ -1497,13 +1552,146 @@ if ('serviceWorker' in navigator) {
 
         item.buscas.forEach(term => {
 
-          const p = document.createElement('p');
+  const searchBtn = document.createElement('button');
 
-          p.textContent = '• ' + term;
+  searchBtn.type = 'button';
 
-          result.appendChild(p);
+  searchBtn.textContent = '🔎 Buscar: ' + term;
 
-        });
+  searchBtn.style.background = '#7c3aed';
+  searchBtn.style.color = '#ffffff';
+  searchBtn.style.borderRadius = '10px';
+  searchBtn.style.padding = '12px';
+  searchBtn.style.width = '100%';
+
+  searchBtn.addEventListener('click', async () => {
+
+    searchBtn.disabled = true;
+
+    const originalText = searchBtn.textContent;
+
+    searchBtn.textContent = 'Buscando na Shopee...';
+
+    try {
+
+      const response = await fetch(
+        '/api/products?keyword=' + encodeURIComponent(term)
+      );
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error('Falha na pesquisa Shopee');
+      }
+
+      const container = document.getElementById(
+  'radarShopeeResults'
+);
+
+container.replaceChildren();
+
+const products =
+  data.data?.productOfferV2?.nodes ||
+  data.productOfferV2?.nodes ||
+  data.products ||
+  data.nodes ||
+  (Array.isArray(data.data) ? data.data : null) ||
+  (Array.isArray(data) ? data : []);
+
+if (!Array.isArray(products) || !products.length) {
+  container.textContent = 'Nenhum produto encontrado.';
+} else {
+
+  const title = document.createElement('h3');
+
+  title.textContent =
+    '🛍️ Produtos encontrados: ' + products.length;
+
+  container.appendChild(title);
+
+  products.forEach(product => {
+
+    const card = document.createElement('div');
+
+    card.className = 'visual-product-card';
+
+    const img = document.createElement('img');
+
+    img.src = product.imageUrl || '';
+    img.alt = product.productName || 'Produto';
+    img.loading = 'lazy';
+
+    card.appendChild(img);
+
+    function addInfo(text) {
+      const p = document.createElement('p');
+      p.textContent = text;
+      card.appendChild(p);
+    }
+
+    addInfo(product.productName || 'Produto');
+
+    addInfo('💰 Preço: R$ ' +
+      Number(product.priceMin || 0).toFixed(2));
+
+    addInfo('💵 Comissão: R$ ' +
+      Number(product.commission || 0).toFixed(2));
+
+    addInfo('🔥 Vendas: ' + (product.sales ?? '-'));
+
+    addInfo('⭐ Avaliação: ' +
+      (product.ratingStar ?? '-'));
+
+    addInfo('🏪 Loja: ' +
+      (product.shopName || '-'));
+
+    const link = document.createElement('a');
+
+    const destination =
+      product.offerLink || product.productLink;
+
+    if (destination) {
+      try {
+        const url = new URL(destination);
+
+        if (url.protocol === 'https:') {
+          link.href = url.href;
+          link.target = '_blank';
+          link.rel = 'noopener noreferrer';
+          link.textContent = '🛒 Ver produto na Shopee';
+          link.className = 'visual-product-link';
+          card.appendChild(link);
+        }
+      } catch (error) {
+        console.warn('Link inválido');
+      }
+    }
+
+    container.appendChild(card);
+
+  });
+
+}
+
+      status.textContent =
+        '✅ Pesquisa Shopee realizada com sucesso.';
+
+    } catch (error) {
+
+      status.textContent = '❌ ' + error.message;
+
+    } finally {
+
+      searchBtn.disabled = false;
+      searchBtn.textContent = originalText;
+
+    }
+
+  });
+
+  result.appendChild(searchBtn);
+
+});
 
       }
 
