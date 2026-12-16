@@ -140,6 +140,68 @@ button:disabled{opacity:.5}
   }
 }
 
+/* RADAR VISUAL IA */
+
+.radar-visual {
+  background: #151923;
+  border: 1px solid #8b5cf6;
+  border-radius: 18px;
+  padding: 20px;
+  margin-bottom: 24px;
+}
+
+.radar-visual h2 {
+  color: #a78bfa;
+  margin-top: 0;
+  margin-bottom: 10px;
+  font-size: 22px;
+}
+
+.visual-description {
+  color: #a1a1aa;
+  font-size: 14px;
+  margin-bottom: 18px;
+}
+
+.radar-visual button {
+  display: block;
+  width: 100%;
+  margin-top: 12px;
+  min-height: 48px;
+  font-size: 15px;
+}
+
+#radarPreview {
+  width: 100%;
+  max-height: 280px;
+  object-fit: contain;
+  border-radius: 12px;
+  margin-top: 16px;
+  background: #09090f;
+}
+
+#radarVisualStatus {
+  color: #a78bfa;
+  margin-top: 15px;
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+#radarVisualResult {
+  margin-top: 15px;
+  line-height: 1.7;
+  overflow-wrap: anywhere;
+}
+
+#radarVisualResult strong {
+  color: #c4b5fd;
+}
+
+@media (max-width: 768px) {
+  .radar-visual {
+    padding: 15px;
+  }
+}
 </style>
 </head>
 <body>
@@ -148,7 +210,40 @@ button:disabled{opacity:.5}
  <div class="tag">SHOPEE AFFILIATE</div>
 </header>
 <main>
-  
+<section id="radarVisual" class="radar-visual">
+
+  <h2>📸 Radar Visual IA</h2>
+
+  <p class="visual-description">
+    Encontre produtos na Shopee usando uma foto.
+  </p>
+
+  <input
+    type="file"
+    id="radarPhoto"
+    accept="image/*"
+    hidden
+  >
+
+  <button type="button"
+    onclick="document.getElementById('radarPhoto').click()">
+    📷 Selecionar foto
+  </button>
+
+  <img id="radarPreview" alt="Foto selecionada" hidden>
+
+  <button type="button"
+    id="radarIdentifyBtn" disabled>
+    ✨ Identificar produto com IA
+  </button>
+
+  <div id="radarVisualStatus" role="status">
+    Selecione uma foto para começar.
+  </div>
+
+  <div id="radarVisualResult"></div>
+
+</section> 
 
 <nav class="module-nav">
   <button onclick="abrirModulo('produtos')" id="navProdutos">
@@ -1196,6 +1291,236 @@ if ('serviceWorker' in navigator) {
       .catch(error => console.error('Erro PWA:', error));
   });
 }
+</script>
+<script>
+(() => {
+
+  const input = document.getElementById('radarPhoto');
+  const preview = document.getElementById('radarPreview');
+  const button = document.getElementById('radarIdentifyBtn');
+  const status = document.getElementById('radarVisualStatus');
+  const result = document.getElementById('radarVisualResult');
+
+  let imageData = null;
+  let selectionId = 0;
+
+  function compressImage(file) {
+
+    return new Promise((resolve, reject) => {
+
+      const img = new Image();
+      const url = URL.createObjectURL(file);
+
+      img.onload = () => {
+
+        try {
+
+          const canvas = document.createElement('canvas');
+          const maxSize = 1200;
+
+          const scale = Math.min(
+            1,
+            maxSize / Math.max(img.width, img.height)
+          );
+
+          canvas.width = Math.max(
+            1, Math.round(img.width * scale)
+          );
+
+          canvas.height = Math.max(
+            1, Math.round(img.height * scale)
+          );
+
+          const ctx = canvas.getContext('2d');
+
+          ctx.fillStyle = '#ffffff';
+          ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+          ctx.drawImage(
+            img, 0, 0, canvas.width, canvas.height
+          );
+
+          resolve(canvas.toDataURL('image/jpeg', 0.8));
+
+        } catch (error) {
+
+          reject(error);
+
+        } finally {
+
+          URL.revokeObjectURL(url);
+
+        }
+
+      };
+
+      img.onerror = () => {
+
+        URL.revokeObjectURL(url);
+        reject(new Error('Formato de foto não suportado'));
+
+      };
+
+      img.src = url;
+
+    });
+
+  }
+
+  input.addEventListener('change', async () => {
+
+    const file = input.files[0];
+
+    if (!file) return;
+
+    const currentId = ++selectionId;
+
+    button.disabled = true;
+    imageData = null;
+    preview.hidden = true;
+    result.replaceChildren();
+
+    status.textContent = 'Preparando sua foto...';
+
+    try {
+
+      const compressed = await compressImage(file);
+
+      if (currentId !== selectionId) return;
+
+      imageData = compressed;
+
+      preview.src = imageData;
+      preview.hidden = false;
+
+      button.disabled = false;
+
+      status.textContent =
+        'Foto pronta! Toque em Identificar produto com IA.';
+
+    } catch (error) {
+
+      if (currentId !== selectionId) return;
+
+      status.textContent =
+        'Não foi possível abrir a foto. Tente uma imagem JPG ou PNG.';
+
+    }
+
+  });
+
+  function addResult(label, value) {
+
+    const p = document.createElement('p');
+    const strong = document.createElement('strong');
+
+    strong.textContent = label + ': ';
+
+    p.appendChild(strong);
+
+    p.appendChild(document.createTextNode(
+      String(value || 'Não identificado')
+    ));
+
+    result.appendChild(p);
+
+  }
+
+  button.addEventListener('click', async () => {
+
+    if (!imageData) return;
+
+    button.disabled = true;
+    input.disabled = true;
+
+    result.replaceChildren();
+
+    status.textContent =
+      '🔎 Analisando produto com inteligência artificial...';
+
+    try {
+
+      const response = await fetch('/api/identify', {
+
+        method: 'POST',
+
+        headers: {
+          'Content-Type': 'application/json'
+        },
+
+        body: JSON.stringify({
+          image: imageData,
+          mimeType: 'image/jpeg'
+        })
+
+      });
+
+      const data = await response.json();
+
+      if (!response.ok || !data.success) {
+
+        throw new Error(
+          data.details || data.error || 'Falha na identificação'
+        );
+
+      }
+
+      const item = data.result;
+
+      status.textContent = '✅ Análise concluída!';
+
+      addResult('Produto', item.produto);
+      addResult('Categoria', item.categoria);
+      addResult('Marca', item.marca);
+      addResult('Modelo', item.modelo);
+      addResult('Cor', item.cor);
+
+      addResult(
+        'Características',
+        Array.isArray(item.caracteristicas)
+          ? item.caracteristicas.join(', ')
+          : item.caracteristicas
+      );
+
+      addResult(
+        'Confiança estimada',
+        (item.confianca ?? 0) + '%'
+      );
+
+      const title = document.createElement('h3');
+
+      title.textContent = '🔎 Sugestões de pesquisa';
+
+      result.appendChild(title);
+
+      if (Array.isArray(item.buscas)) {
+
+        item.buscas.forEach(term => {
+
+          const p = document.createElement('p');
+
+          p.textContent = '• ' + term;
+
+          result.appendChild(p);
+
+        });
+
+      }
+
+    } catch (error) {
+
+      status.textContent = '❌ ' + error.message;
+
+    } finally {
+
+      button.disabled = !imageData;
+      input.disabled = false;
+
+    }
+
+  });
+
+})();
 </script>
 </body>
 </html>
