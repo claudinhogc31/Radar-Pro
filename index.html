@@ -43,6 +43,46 @@ button:disabled{opacity:.5}
  <div class="tag">SHOPEE AFFILIATE</div>
 </header>
 <main>
+  
+<nav class="module-nav">
+  <button onclick="abrirModulo('produtos')" id="navProdutos">Radar de Produtos</button>
+  <button onclick="abrirModulo('anuncios')" id="navAnuncios">Radar de Anúncios</button>
+</nav>
+
+<section id="moduloAnuncios" style="display:none">
+  <h1>Radar de Anúncios</h1>
+  <p class="sub">Encontre criativos e acompanhe suas oportunidades de divulgação.</p>
+
+  <div class="stats">
+    <div class="stat">
+      <small>Plataformas</small>
+      <strong>02</strong>
+    </div>
+    <div class="stat">
+      <small>Fontes públicas</small>
+      <strong>Meta</strong>
+    </div>
+    <div class="stat">
+      <small>Área de análise</small>
+      <strong>Ads</strong>
+    </div>
+  </div>
+
+  <div class="search">
+    <input id="buscaAnuncio" placeholder="Pesquisar anúncios ou produtos...">
+    <button onclick="pesquisarAnuncios()">Pesquisar</button>
+  </div>
+
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:20px">
+    <button onclick="abrirPlataforma('meta')" id="btnMeta">Meta Ads</button>
+    <button onclick="abrirPlataforma('shopee')" id="btnShopee" style="background:#303747">Shopee Ads</button>
+  </div>
+
+  <div id="conteudoAnuncios" class="stat">
+    Selecione uma plataforma para começar.
+  </div>
+</section>
+
  <h1>Radar de Produtos</h1>
  <p class="sub">Encontre oportunidades e descubra suas comissões.</p>
 
@@ -67,6 +107,80 @@ button:disabled{opacity:.5}
  <section class="products" id="products"></section>
 </main>
 <script>
+
+function abrirModulo(modulo){
+  const anuncios = document.getElementById("moduloAnuncios");
+  const produtos = document.querySelector("main > h1");
+
+  const elementosProdutos = [
+    document.querySelector("main > .sub"),
+    document.querySelector("main > .stats"),
+    document.querySelector("main > .search"),
+    document.getElementById("status"),
+    document.getElementById("products")
+  ];
+
+  anuncios.style.display = modulo === "anuncios" ? "block" : "none";
+  produtos.style.display = modulo === "produtos" ? "block" : "none";
+
+  elementosProdutos.forEach(el => {
+    if(el) el.style.display = modulo === "produtos" ? "" : "none";
+  });
+
+  document.getElementById("navProdutos").style.background =
+    modulo === "produtos" ? "#8b5cf6" : "#303747";
+
+  document.getElementById("navAnuncios").style.background =
+    modulo === "anuncios" ? "#8b5cf6" : "#303747";
+}
+
+function abrirPlataforma(plataforma){
+  const conteudo = document.getElementById("conteudoAnuncios");
+
+  if(plataforma === "meta"){
+    conteudo.innerHTML = `
+      <h3>Meta Ads</h3>
+      <p>Pesquise anúncios públicos do Facebook e Instagram.</p>
+      <p>Os resultados serão consultados na Biblioteca de Anúncios oficial.</p>
+      <a href="https://www.facebook.com/ads/library/"
+         target="_blank"
+         rel="noopener noreferrer"
+         style="color:#a78bfa">Abrir Biblioteca de Anúncios →</a>
+    `;
+  }else{
+    conteudo.innerHTML = `
+      <h3>Shopee Ads</h3>
+      <p>Área de acompanhamento das suas campanhas e oportunidades.</p>
+      <a href="https://ads.shopee.com.br/"
+         target="_blank"
+         rel="noopener noreferrer"
+         style="color:#a78bfa">Abrir Shopee Ads →</a>
+    `;
+  }
+
+  document.getElementById("btnMeta").style.background =
+    plataforma === "meta" ? "#8b5cf6" : "#303747";
+
+  document.getElementById("btnShopee").style.background =
+    plataforma === "shopee" ? "#8b5cf6" : "#303747";
+}
+
+function pesquisarAnuncios(){
+  const termo = document.getElementById("buscaAnuncio").value.trim();
+
+  if(!termo){
+    document.getElementById("conteudoAnuncios").textContent =
+      "Digite um produto ou palavra-chave.";
+    return;
+  }
+
+  abrirPlataforma("meta");
+
+  const url = "https://www.facebook.com/ads/library/?active_status=active&ad_type=ALL&country=BR&q=" + encodeURIComponent(termo);
+
+  window.open(url, "_blank");
+}
+
 const dinheiro = n => Number(n || 0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
 let produtosAtuais = [];
 let exibindoFavoritos = false;
