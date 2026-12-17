@@ -489,6 +489,92 @@ button:disabled{opacity:.5}
 .radar-video-studio [hidden] {
   display: none !important;
 }
+/* RADAR STUDIO - PERSONAGENS */
+
+.radar-character-box {
+
+  margin-top: 15px;
+  margin-bottom: 15px;
+  padding: 14px;
+  background: #171126;
+  border: 1px solid #503080;
+  border-radius: 14px;
+
+}
+
+.radar-character-box h4 {
+
+  color: #c4b5fd;
+  margin: 0 0 12px;
+  font-size: 15px;
+
+}
+
+.radar-character-select {
+
+  width: 100%;
+  padding: 12px;
+  background: #241738;
+  color: #ffffff;
+  border: 1px solid #7045a5;
+  border-radius: 10px;
+  font-size: 14px;
+  outline: none;
+  box-sizing: border-box;
+
+}
+
+.radar-character-preview {
+
+  margin-top: 12px;
+  padding: 12px;
+  background: #100b1d;
+  border-radius: 12px;
+  color: #d8c9f5;
+  font-size: 13px;
+  line-height: 1.6;
+  overflow-wrap: anywhere;
+
+}
+
+.radar-character-avatar {
+
+  width: 76px;
+  height: 76px;
+  margin: 0 auto 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(
+    135deg,
+    #7c3aed,
+    #db2777
+  );
+  border-radius: 50%;
+  font-size: 42px;
+
+}
+
+.radar-character-preview h4 {
+
+  text-align: center;
+  color: #ffffff;
+
+}
+
+.radar-character-preview p {
+
+  margin: 6px 0;
+  font-size: 13px;
+  color: #d8c9f5;
+
+}
+
+.radar-character-select:focus {
+
+  border-color: #a78bfa;
+
+}
 </style>
 </head>
 <body>
@@ -2560,7 +2646,143 @@ card.appendChild(similarity);
     }
 
     /* SELETOR DE DURACAO - RADAR PRO */
+/* RADAR STUDIO - SELETOR DE PERSONAGENS */
 
+const characterBox = document.createElement('div');
+
+characterBox.className = 'radar-character-box';
+
+const characterTitle = document.createElement('h4');
+
+characterTitle.textContent = '🎭 Personagem do vídeo';
+
+characterBox.appendChild(characterTitle);
+
+const characterSelect = document.createElement('select');
+
+characterSelect.className = 'radar-character-select';
+
+const automaticOption = document.createElement('option');
+
+automaticOption.value = 'auto';
+
+automaticOption.textContent = '✨ Seleção automática';
+
+characterSelect.appendChild(automaticOption);
+
+const characterList = window.RadarCharacters
+  ? window.RadarCharacters.getAll()
+  : [];
+
+characterList.forEach(character => {
+
+  const option = document.createElement('option');
+
+  option.value = character.id;
+
+  option.textContent =
+
+    (character.genero === 'feminino' ? '👩 ' : '👨 ') +
+
+    character.nome + ' — ' +
+
+    character.especialidade;
+
+  characterSelect.appendChild(option);
+
+});
+
+characterBox.appendChild(characterSelect);
+
+const characterPreview = document.createElement('div');
+
+characterPreview.className = 'radar-character-preview';
+
+characterBox.appendChild(characterPreview);
+
+function updateCharacterPreview() {
+
+  characterPreview.replaceChildren();
+
+  if (characterSelect.value === 'auto') {
+
+    characterPreview.textContent =
+
+      '✨ Seleção automática de personagem. ' +
+
+      'A escolha inteligente será integrada nas próximas etapas.';
+
+    return;
+
+  }
+
+  const character = window.RadarCharacters?.getById(
+
+    characterSelect.value
+
+  );
+
+  if (!character) return;
+
+  const avatar = document.createElement('div');
+
+  avatar.className = 'radar-character-avatar';
+
+  avatar.textContent =
+
+    character.genero === 'feminino' ? '👩' : '👨';
+
+  characterPreview.appendChild(avatar);
+
+  const name = document.createElement('h4');
+
+  name.textContent =
+
+    character.nome + ', ' + character.idade + ' anos';
+
+  characterPreview.appendChild(name);
+
+  function addCharacterInfo(label, value) {
+
+    const info = document.createElement('p');
+
+    info.textContent = label + ': ' + value;
+
+    characterPreview.appendChild(info);
+
+  }
+
+  addCharacterInfo('🎯 Especialidade', character.especialidade);
+
+  addCharacterInfo('👤 Aparência', character.aparencia);
+
+  addCharacterInfo('💬 Personalidade', character.personalidade);
+
+  addCharacterInfo('🎬 Estilo', character.estilo);
+
+  addCharacterInfo('🏠 Cenário', character.cenario);
+
+  addCharacterInfo(
+
+    '🎙️ Voz recomendada',
+
+    character.voz === 'female' ? 'Feminina' : 'Masculina'
+
+  );
+
+}
+
+characterSelect.addEventListener(
+
+  'change',
+
+  updateCharacterPreview
+
+);
+
+updateCharacterPreview();
+
+card.appendChild(characterBox);
 const durationBox = document.createElement('div');
 
 durationBox.className = 'radar-duration-box';
@@ -2982,6 +3204,25 @@ generateVoiceBtn.addEventListener('click', async () => {
 
 });
 
+/* VOZ RECOMENDADA DO PERSONAGEM */
+
+const selectedCharacter =
+
+  characterSelect.value === 'auto'
+
+    ? null
+
+    : window.RadarCharacters?.getById(
+
+        characterSelect.value
+
+      );
+
+if (selectedCharacter) {
+
+  voiceSelect.value = selectedCharacter.voz;
+
+}
 box.appendChild(voiceBox);
 
 /* ESTUDIO DE VIDEO AUTOMATICO */
