@@ -432,7 +432,6 @@ button:disabled{opacity:.5}
   border-radius: 8px;
   font-size: 16px;
 }
-
 /* ESTUDIO DE VIDEO AUTOMATICO */
 
 .radar-video-studio {
@@ -1623,6 +1622,11 @@ if ('serviceWorker' in navigator) {
   let imageData = null;
   let selectionId = 0;
 
+  /* CONTROLE DE PESQUISAS - RADAR PRO */
+
+let radarSearchController = null;
+let radarSearchId = 0;
+
   /* RADAR VISUAL - RECONHECIMENTO POR VIDEO */
 
 const videoInput = document.getElementById('radarVideo');
@@ -2111,6 +2115,32 @@ setTimeout(() => {
 
   searchBtn.addEventListener('click', async () => {
 
+    if (searchBtn.disabled) return;
+
+if (radarSearchController) {
+  radarSearchController.abort();
+}
+
+const searchController = new AbortController();
+
+radarSearchController = searchController;
+
+const currentSearchId = ++radarSearchId;
+
+const currentSelectionId = selectionId;
+
+const searchImage = imageData;
+
+const isCurrentSearch = () =>
+  currentSearchId === radarSearchId &&
+  currentSelectionId === selectionId &&
+  searchImage === imageData;
+
+const searchTimeout = setTimeout(() => {
+  searchController.abort();
+}, 20000);
+
+status.textContent = '🔎 Consultando produtos na Shopee...';
     searchBtn.disabled = true;
 
     const originalText = searchBtn.textContent;
@@ -2120,15 +2150,34 @@ setTimeout(() => {
     try {
 
       const response = await fetch(
-        '/api/products?keyword=' + encodeURIComponent(term)
-      );
+  '/api/products?keyword=' + encodeURIComponent(term),
+  {
+    signal: searchController.signal
+  }
+);
 
-      const data = await response.json();
+const data = await response.json();
 
-      if (!response.ok) {
-        throw new Error('Falha na pesquisa Shopee');
-      }
+clearTimeout(searchTimeout);
 
+if (!isCurrentSearch()) return;
+
+if (!response.ok || data.success === false) {
+
+  throw new Error(
+    data.error || 'Falha na pesquisa Shopee'
+  );
+
+}
+
+if (data.desempenho) {
+
+  console.log(
+    'Desempenho da pesquisa:',
+    data.desempenho
+  );
+
+}
       const container = document.getElementById(
   'radarShopeeResults'
 );
@@ -3196,15 +3245,29 @@ card.appendChild(createVideoBtn);
 
     } catch (error) {
 
-      status.textContent = '❌ ' + error.message;
+  if (isCurrentSearch()) {
 
-    } finally {
+    status.textContent =
+      error.name === 'AbortError'
+        ? '⚠️ A pesquisa demorou demais. Tente novamente.'
+        : '❌ ' + error.message;
 
-      searchBtn.disabled = false;
-      searchBtn.textContent = originalText;
+  }
 
-    }
+} finally {
 
+  clearTimeout(searchTimeout);
+
+  if (radarSearchController === searchController) {
+
+    radarSearchController = null;
+
+  }
+
+  searchBtn.disabled = false;
+  searchBtn.textContent = originalText;
+
+}
   });
 
   searchBtn.dataset.radarSearch = 'true';
@@ -3214,14 +3277,24 @@ if (!result.querySelector('[data-auto-search]')) {
 
   searchBtn.dataset.autoSearch = 'true';
 
-  setTimeout(() => {
+  const autoSelectionId = selectionId;
+const autoSearchId = radarSearchId;
 
-    if (searchBtn.isConnected && !searchBtn.disabled) {
-      searchBtn.click();
-    }
+setTimeout(() => {
 
-  }, 300);
+  if (
+    autoSelectionId === selectionId &&
+    autoSearchId === radarSearchId &&
+    searchBtn.isConnected &&
+    !searchBtn.disabled &&
+    imageData
+  ) {
 
+    searchBtn.click();
+
+  }
+
+}, 0);
 }
 
 });
@@ -3243,7 +3316,7 @@ if (!result.querySelector('[data-auto-search]')) {
 
 })();
 </script>
-<script src="/studio/video-engine.js"></script>
+<script src="/studio/video-engine.js?v=2.0.1"></script>
 </body>
 </html>
 

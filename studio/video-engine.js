@@ -223,17 +223,35 @@ window.RadarVideoEngine = (() => {
 
     const mimeType = getSupportedFormat();
 
-    const AudioContextClass =
-      window.AudioContext ||
-      window.webkitAudioContext;
+    /* COMPATIBILIDADE DE AUDIO */
 
-    if (!AudioContextClass) {
+const AudioContextClass = [
 
-      throw new Error(
-        'Processamento de áudio indisponível'
-      );
+  window.AudioContext,
 
-    }
+  window.webkitAudioContext
+
+].find(item => typeof item === 'function');
+
+if (!AudioContextClass) {
+
+  throw new Error(
+
+    'Processamento de áudio indisponível. ' +
+
+    'Versão do motor: 2.0.1 | ' +
+
+    'HTTPS: ' + window.isSecureContext +
+
+    ' | AudioContext: ' +
+    typeof window.AudioContext +
+
+    ' | WebkitAudioContext: ' +
+    typeof window.webkitAudioContext
+
+  );
+
+}
 
     const canvas = document.createElement('canvas');
 
@@ -261,13 +279,30 @@ window.RadarVideoEngine = (() => {
 
     try {
 
-      await audioContext.resume();
+      /* INICIALIZACAO DO AUDIO */
 
-      onProgress(5);
+if (audioContext.state !== 'running') {
 
+  await audioContext.resume();
+
+}
+
+if (audioContext.state !== 'running') {
+
+  throw new Error(
+
+    'Não foi possível ativar o áudio. ' +
+
+    'Estado: ' + audioContext.state
+
+  );
+
+}
+
+onProgress(5);
       const [img, audioResponse] = await Promise.all([
 
-        lloadImage(imageUrl).catch(() =>
+        loadImage(imageUrl).catch(() =>
 
   loadImage(
     '/api/image?url=' +
@@ -502,10 +537,13 @@ window.RadarVideoEngine = (() => {
 
   return {
 
-    generate,
 
-    getSupportedFormat
+  version: '2.0.1',
 
-  };
+  generate,
+
+  getSupportedFormat
+
+};
 
 })();
