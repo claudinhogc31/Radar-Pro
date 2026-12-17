@@ -406,6 +406,32 @@ button:disabled{opacity:.5}
 .radar-voice-box [hidden] {
   display: none !important;
 }
+/* SELETOR DE DURACAO DO VIDEO */
+
+.radar-duration-box {
+  margin-top: 15px;
+  padding: 12px;
+  background: #15101f;
+  border: 1px solid #7c3aed;
+  border-radius: 10px;
+}
+
+.radar-duration-box p {
+  color: #c4b5fd;
+  font-size: 14px;
+  font-weight: 700;
+  margin: 0 0 8px;
+}
+
+.radar-duration-select {
+  width: 100%;
+  padding: 12px;
+  background: #181825;
+  color: #ffffff;
+  border: 1px solid #8b5cf6;
+  border-radius: 8px;
+  font-size: 16px;
+}
 </style>
 </head>
 <body>
@@ -1764,7 +1790,7 @@ setTimeout(() => {
     button.click();
   }
 
-}, 300);
+}, 0);
 
       });
 
@@ -2090,7 +2116,7 @@ if (
       nextButton.click();
     }
 
-  }, 500);
+  }, 0);
 
 } else {
 
@@ -2119,82 +2145,235 @@ let rankedProducts = products.map(product => ({
   motivo: ''
 }));
 
-try {
+const comparisonImage = imageData;
 
-  const compareResponse = await fetch('/api/compare', {
+const comparisonSelection = selectionId;
 
-    method: 'POST',
+const productCards = new Map();
 
-    headers: {
-      'Content-Type': 'application/json'
-    },
+status.textContent =
+  '⚡ Produtos encontrados! Comparando imagens...';
 
-    body: JSON.stringify({
+/* COMPARACAO EM SEGUNDO PLANO */
 
-      image: imageData,
+async function compareProductsInBackground() {
 
-      products: products.slice(0, 10).map(product => ({
-        productName: product.productName,
-        imageUrl: product.imageUrl
-      }))
+  try {
 
-    })
+    const compareResponse = await fetch('/api/compare', {
 
-  });
+      method: 'POST',
 
-  const compareData = await compareResponse.json();
+      headers: {
+        'Content-Type': 'application/json'
+      },
 
-  if (!compareResponse.ok || !compareData.success) {
-    throw new Error(
-      compareData.details ||
-      compareData.error ||
-      'Comparação indisponível'
-    );
-  }
+      body: JSON.stringify({
 
-  if (Array.isArray(compareData.comparacoes)) {
+        image: comparisonImage,
 
-    compareData.comparacoes.forEach(item => {
+        products: products.slice(0, 10).map(product => ({
 
-      const index = Number(item.id);
+          productName: product.productName,
 
-      if (rankedProducts[index]) {
+          imageUrl: product.imageUrl
 
-        rankedProducts[index].similaridade =
-          item.similaridade;
+        }))
 
-        rankedProducts[index].motivo =
-          item.motivo;
-
-      }
+      })
 
     });
 
-    rankedProducts.sort((a, b) =>
-      (b.similaridade ?? -1) -
-      (a.similaridade ?? -1)
-    );
+    const compareData = await compareResponse.json();
+
+    if (
+      comparisonSelection !== selectionId ||
+      comparisonImage !== imageData
+    ) return;
+
+    if (!compareResponse.ok || !compareData.success) {
+
+      throw new Error(
+
+        compareData.details ||
+        compareData.error ||
+        'Comparação indisponível'
+
+      );
+
+    }
+
+    if (Array.isArray(compareData.comparacoes)) {
+
+      compareData.comparacoes.forEach(item => {
+
+        const index = Number(item.id);
+
+        if (rankedProducts[index]) {
+
+          rankedProducts[index].similaridade =
+            item.similaridade;
+
+          rankedProducts[index].motivo =
+            item.motivo;
+
+        }
+
+      });
+
+      rankedProducts.sort((a, b) =>
+
+        (b.similaridade ?? -1) -
+        (a.similaridade ?? -1)
+
+      );
+
+    }
+
+    let updatedCards = 0;
+
+    rankedProducts.forEach(product => {
+
+      const card = productCards.get(product);
+
+      if (!card || card.parentElement !== container) return;
+
+      const badge = card.querySelector(
+        '.radar-live-similarity'
+      );
+
+      if (badge) {
+
+        const score = product.similaridade;
+
+        if (score === null) {
+
+          badge.textContent =
+            '⚪ Produto não comparado';
+
+          badge.style.color = '#9ca3af';
+
+        } else {
+
+          let classification = '';
+
+          if (score >= 95) {
+
+            classification = '🎯 Possível produto idêntico';
+
+            badge.style.color = '#22c55e';
+
+          } else if (score >= 80) {
+
+            classification = '🟢 Muito semelhante';
+
+            badge.style.color = '#86efac';
+
+          } else if (score >= 60) {
+
+            classification = '🟡 Semelhante';
+
+            badge.style.color = '#facc15';
+
+          } else if (score >= 40) {
+
+            classification = '🟠 Pouca semelhança';
+
+            badge.style.color = '#fb923c';
+
+          } else {
+
+            classification = '🔴 Produto diferente';
+
+            badge.style.color = '#f87171';
+
+          }
+
+          badge.textContent =
+
+            classification + ' — ' + score + '%' +
+
+            (product.motivo
+              ? '\n' + product.motivo
+              : '');
+
+        }
+
+      }
+
+      container.appendChild(card);
+
+      updatedCards++;
+
+    });
+
+    if (!updatedCards) return;
+
+    status.textContent =
+      '✅ Classificação visual concluída!';
+
+    if (compareData.desempenho) {
+
+      console.log(
+
+        'Desempenho Radar Pro:',
+
+        compareData.desempenho
+
+      );
+
+    }
+
+  } catch (error) {
+
+    console.warn('Comparação visual:', error);
+
+    if (
+      comparisonSelection !== selectionId ||
+      comparisonImage !== imageData
+    ) return;
+
+    let updatedCards = 0;
+
+    productCards.forEach(card => {
+
+      if (card.parentElement !== container) return;
+
+      const badge = card.querySelector(
+        '.radar-live-similarity'
+      );
+
+      if (badge) {
+
+        badge.textContent =
+          '⚪ Comparação indisponível';
+
+      }
+
+      updatedCards++;
+
+    });
+
+    if (updatedCards) {
+
+      status.textContent =
+        '⚠️ Comparação indisponível. Exibindo busca normal.';
+
+    }
 
   }
 
-  status.textContent =
-    '✅ Comparação visual concluída!';
-
-} catch (error) {
-
-  console.warn('Comparação visual:', error);
-
-  status.textContent =
-    '⚠️ Comparação indisponível. Exibindo busca normal.';
-
 }
+
+setTimeout(compareProductsInBackground, 0);
 
 rankedProducts.forEach(product => {
 
     const card = document.createElement('div');
 
     card.className = 'visual-product-card';
-
+   
+    productCards.set(product, card);
     const img = document.createElement('img');
 
     img.src = product.imageUrl || '';
@@ -2210,59 +2389,32 @@ rankedProducts.forEach(product => {
     }
 
     addInfo(product.productName || 'Produto');
-    const similarity = document.createElement('div');
+    /* INDICADOR DE SIMILARIDADE EM TEMPO REAL */
 
-similarity.className = 'similarity-badge';
+const similarity = document.createElement('div');
 
-const score = product.similaridade;
+similarity.className =
+  'similarity-badge radar-live-similarity';
 
-if (score === null || score === undefined) {
+similarity.style.whiteSpace = 'pre-line';
 
-  similarity.textContent = '⚪ Não comparado';
-  similarity.style.color = '#a1a1aa';
-
-} else if (score >= 95) {
+if (rankedProducts.indexOf(product) < 10) {
 
   similarity.textContent =
-    '🎯 Possível produto idêntico: ' + score + '%';
+    '🧠 Comparando imagens...';
 
-  similarity.style.color = '#22c55e';
-
-} else if (score >= 80) {
-
-  similarity.textContent =
-    '🟢 Muito semelhante: ' + score + '%';
-
-  similarity.style.color = '#4ade80';
-
-} else if (score >= 60) {
-
-  similarity.textContent =
-    '🟡 Semelhante: ' + score + '%';
-
-  similarity.style.color = '#facc15';
-
-} else if (score >= 40) {
-
-  similarity.textContent =
-    '🟠 Pouco semelhante: ' + score + '%';
-
-  similarity.style.color = '#fb923c';
+  similarity.style.color = '#c4b5fd';
 
 } else {
 
   similarity.textContent =
-    '🔴 Produto diferente: ' + score + '%';
+    '⚪ Produto não comparado';
 
-  similarity.style.color = '#f87171';
+  similarity.style.color = '#a1a1aa';
 
 }
 
 card.appendChild(similarity);
-
-if (product.motivo) {
-  addInfo('🧠 Análise IA: ' + product.motivo);
-}
 
     addInfo('💰 Preço: R$ ' +
       Number(product.priceMin || 0).toFixed(2));
@@ -2299,6 +2451,52 @@ if (product.motivo) {
         console.warn('Link inválido');
       }
     }
+
+    /* SELETOR DE DURACAO - RADAR PRO */
+
+const durationBox = document.createElement('div');
+
+durationBox.className = 'radar-duration-box';
+
+const durationLabel = document.createElement('p');
+
+durationLabel.textContent = '⏱️ Duração do vídeo';
+
+durationBox.appendChild(durationLabel);
+
+const durationSelect = document.createElement('select');
+
+durationSelect.className = 'radar-duration-select';
+
+const durationOptions = [
+
+  { value: 5, label: '5 segundos - Impacto rápido' },
+
+  { value: 8, label: '8 segundos - Apresentação' },
+
+  { value: 10, label: '10 segundos - Demonstração' },
+
+  { value: 15, label: '15 segundos - Venda completa' }
+
+];
+
+durationOptions.forEach(item => {
+
+  const option = document.createElement('option');
+
+  option.value = item.value;
+
+  option.textContent = item.label;
+
+  durationSelect.appendChild(option);
+
+});
+
+durationSelect.value = '15';
+
+durationBox.appendChild(durationSelect);
+
+card.appendChild(durationBox);
 
     const createVideoBtn = document.createElement('button');
 
@@ -2343,7 +2541,7 @@ createVideoBtn.addEventListener('click', async () => {
 
         shopName: product.shopName,
 
-        duration: 25
+        duration: Number(durationSelect.value)
 
       })
 

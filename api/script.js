@@ -20,7 +20,7 @@ module.exports = async function handler(req, res) {
       productName,
       price,
       shopName,
-      duration = 25
+      duration = 15
     } = req.body || {};
 
     if (
@@ -34,9 +34,9 @@ module.exports = async function handler(req, res) {
     }
 
     const videoDuration = Math.max(
-      15,
-      Math.min(30, Number(duration) || 25)
-    );
+  5,
+  Math.min(15, Number(duration) || 15)
+);
 
     const product = {
       nome: productName.trim(),
@@ -139,7 +139,14 @@ NARRAÇÃO:
 - Sem linguagem excessivamente formal.
 - Sem parecer uma propaganda de televisão.
 - Sem emojis no texto falado.
-- Aproximadamente 2 a 2,5 palavras por segundo.
+- Utilize no máximo ${Math.floor(videoDuration * 2.2)} palavras.
+- Priorize frases curtas, fortes e memoráveis.
+- Reserve tempo para pausas naturais.
+- Não acelere excessivamente a fala.
+- A primeira frase deve despertar interesse imediato.
+- Apresente o benefício mais importante do produto.
+- Elimine informações secundárias.
+- Termine com uma chamada para ação curta.
 - A narração deve caber na duração solicitada.
 
 ORIGINALIDADE:
@@ -169,19 +176,18 @@ REGRAS OBRIGATÓRIAS:
 
 ESTRUTURA DO VÍDEO:
 
-0 a 3 segundos:
-Gancho de alto impacto.
+Primeiros 20% da duração:
+Gancho forte e específico.
 
-3 a 8 segundos:
-Problema, necessidade ou descoberta.
+Próximos 60% da duração:
+Apresentação do produto, benefício principal
+e motivo para despertar o desejo de compra.
 
-8 a 15 segundos:
-Apresentação dos benefícios.
+Últimos 20% da duração:
+Chamada para ação curta e persuasiva.
 
-15 segundos em diante:
-Reforço do desejo e chamada para ação.
-
-Adapte os tempos à duração total solicitada.
+Adapte todas as cenas à duração solicitada.
+Não ultrapasse o tempo total do vídeo.
 
 FORMATO DE RESPOSTA:
 
@@ -211,7 +217,7 @@ Responda exclusivamente em JSON válido:
   ]
 }
 
-Crie entre 4 e 6 cenas.
+Crie ${videoDuration <= 7 ? 2 : 3} cenas curtas.
 
 As cenas devem ser contínuas.
 

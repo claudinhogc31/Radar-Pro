@@ -32,36 +32,58 @@ module.exports = async function handler(req, res) {
     }
 
     const voiceName =
-      voice === 'male' ? 'Puck' : 'Kore';
+      voice === 'male' ? 'Achird' : 'Aoede';
 
     const model =
       process.env.GEMINI_TTS_MODEL ||
       'gemini-2.5-flash-preview-tts';
 
     const prompt = `
-      Narre o texto abaixo em português brasileiro.
+Narre exclusivamente o texto fornecido abaixo.
 
-      Estilo de criador de conteúdo da Shopee.
+IDIOMA:
+Português brasileiro nativo e coloquial.
 
-      Orientações:
+PERSONALIDADE:
+Uma pessoa brasileira carismática compartilhando
+um achadinho interessante com um amigo.
 
-      - Voz natural e expressiva.
-      - Entusiasmo equilibrado.
-      - Ritmo comercial e dinâmico.
-      - Pronúncia brasileira.
-      - Destaque os benefícios do produto.
-      - Gancho inicial chamativo.
-      - Pausas naturais.
-      - Evite parecer uma voz robótica.
-      - Finalização convidativa.
-      - Não adicione palavras ao roteiro.
-      - Não leia estas instruções.
+ESTILO DE INTERPRETAÇÃO:
 
-      TEXTO PARA NARRAR:
+- Fale de maneira espontânea e descontraída.
+- Use uma entonação humana e expressiva.
+- Transmita entusiasmo sem exagerar.
+- Demonstre simpatia e proximidade.
+- Utilize pequenas variações naturais de ritmo.
+- Faça pausas breves apenas quando necessário.
+- Mantenha um leve sorriso na voz.
+- Destaque naturalmente o benefício do produto.
+- Desperte curiosidade desde a primeira palavra.
+- Termine com uma chamada para ação envolvente.
+- Mantenha um ritmo ágil e confortável.
 
-      ${text.trim()}
-    `;
+EVITE:
 
+- Voz robótica ou mecânica.
+- Entonação artificial.
+- Estilo de locutor de televisão.
+- Exageros de propaganda.
+- Pausas longas e desnecessárias.
+- Pronúncia excessivamente formal.
+- Gritos ou entusiasmo forçado.
+- Alongar palavras.
+- Adicionar palavras ao roteiro.
+
+O resultado deve soar como uma conversa
+espontânea de um criador de conteúdo brasileiro.
+
+Não leia estas instruções.
+Não acrescente introduções ou comentários.
+
+TEXTO PARA NARRAR:
+
+${text.trim()}
+`;
     const response = await fetch(
 
       `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`,
