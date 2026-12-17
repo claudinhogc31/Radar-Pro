@@ -351,6 +351,61 @@ button:disabled{opacity:.5}
   line-height: 1.6;
   white-space: pre-wrap;
 }
+/* ESTUDIO DE NARRACAO IA */
+
+.radar-voice-box {
+  margin-top: 20px;
+  padding: 14px;
+  background: #0c0c15;
+  border: 1px solid #8b5cf6;
+  border-radius: 12px;
+}
+
+.radar-voice-box h4 {
+  color: #c4b5fd;
+  font-size: 16px;
+  margin-bottom: 12px;
+}
+
+.radar-voice-select {
+  width: 100%;
+  padding: 12px;
+  background: #181825;
+  color: #ffffff;
+  border: 1px solid #7c3aed;
+  border-radius: 8px;
+  font-size: 16px;
+  margin-bottom: 8px;
+}
+
+.radar-voice-status {
+  color: #c4b5fd;
+  font-size: 13px;
+  line-height: 1.5;
+  margin: 12px 0;
+}
+
+.radar-voice-box audio {
+  width: 100%;
+  margin-top: 12px;
+}
+
+.radar-audio-download {
+  display: block;
+  padding: 12px;
+  margin-top: 12px;
+  background: #15803d;
+  color: #ffffff;
+  border-radius: 10px;
+  text-align: center;
+  text-decoration: none;
+  font-size: 14px;
+  font-weight: 700;
+}
+
+.radar-voice-box [hidden] {
+  display: none !important;
+}
 </style>
 </head>
 <body>
@@ -2413,6 +2468,216 @@ createVideoBtn.addEventListener('click', async () => {
     });
 
     box.appendChild(copyBtn);
+
+   /* NARRACAO INTELIGENTE - RADAR PRO */
+
+const voiceBox = document.createElement('div');
+
+voiceBox.className = 'radar-voice-box';
+
+const voiceTitle = document.createElement('h4');
+
+voiceTitle.textContent = '🎙️ Estúdio de narração IA';
+
+voiceBox.appendChild(voiceTitle);
+
+const voiceLabel = document.createElement('p');
+
+voiceLabel.textContent = 'Escolha a voz do seu vídeo:';
+
+voiceBox.appendChild(voiceLabel);
+
+const voiceSelect = document.createElement('select');
+
+voiceSelect.className = 'radar-voice-select';
+
+const voices = [
+
+  {
+    value: 'female',
+    label: '👩 Feminina - Natural e envolvente'
+  },
+
+  {
+    value: 'male',
+    label: '👨 Masculina - Dinâmica e comercial'
+  }
+
+];
+
+voices.forEach(voice => {
+
+  const option = document.createElement('option');
+
+  option.value = voice.value;
+
+  option.textContent = voice.label;
+
+  voiceSelect.appendChild(option);
+
+});
+
+voiceBox.appendChild(voiceSelect);
+
+const generateVoiceBtn = document.createElement('button');
+
+generateVoiceBtn.type = 'button';
+
+generateVoiceBtn.className = 'radar-create-video';
+
+generateVoiceBtn.textContent = '🎙️ Gerar narração com IA';
+
+voiceBox.appendChild(generateVoiceBtn);
+
+const voiceStatus = document.createElement('p');
+
+voiceStatus.className = 'radar-voice-status';
+
+voiceBox.appendChild(voiceStatus);
+
+const audioPlayer = document.createElement('audio');
+
+audioPlayer.controls = true;
+
+audioPlayer.preload = 'metadata';
+
+audioPlayer.hidden = true;
+
+voiceBox.appendChild(audioPlayer);
+
+const downloadAudio = document.createElement('a');
+
+downloadAudio.className = 'radar-audio-download';
+
+downloadAudio.textContent = '⬇️ Baixar narração WAV';
+
+downloadAudio.download = 'radar-pro-narracao.wav';
+
+downloadAudio.hidden = true;
+
+voiceBox.appendChild(downloadAudio);
+
+let audioUrl = null;
+
+generateVoiceBtn.addEventListener('click', async () => {
+
+  if (generateVoiceBtn.disabled) return;
+
+  generateVoiceBtn.disabled = true;
+
+  voiceSelect.disabled = true;
+
+  generateVoiceBtn.textContent =
+    '🧠 Gerando voz...';
+
+  voiceStatus.textContent =
+    '⏳ Preparando sua narração. Aguarde...';
+
+  audioPlayer.pause();
+
+  audioPlayer.hidden = true;
+
+  downloadAudio.hidden = true;
+
+  try {
+
+    const response = await fetch('/api/voice', {
+
+      method: 'POST',
+
+      headers: {
+        'Content-Type': 'application/json'
+      },
+
+      body: JSON.stringify({
+
+        text: script.narracao,
+
+        voice: voiceSelect.value
+
+      })
+
+    });
+
+    const data = await response.json();
+
+    if (!response.ok || !data.success || !data.audio) {
+
+      throw new Error(
+
+        data.details ||
+        data.error ||
+        'Erro ao gerar narração'
+
+      );
+
+    }
+
+    const binary = atob(data.audio);
+
+    const bytes = new Uint8Array(binary.length);
+
+    for (let i = 0; i < binary.length; i++) {
+
+      bytes[i] = binary.charCodeAt(i);
+
+    }
+
+    const audioBlob = new Blob(
+
+      [bytes],
+
+      { type: 'audio/wav' }
+
+    );
+
+    if (audioUrl) {
+
+      URL.revokeObjectURL(audioUrl);
+
+    }
+
+    audioUrl = URL.createObjectURL(audioBlob);
+
+    audioPlayer.src = audioUrl;
+
+    audioPlayer.hidden = false;
+
+    audioPlayer.load();
+
+    downloadAudio.href = audioUrl;
+
+    downloadAudio.hidden = false;
+
+    const duration = Number(data.duration || 0);
+
+    voiceStatus.textContent =
+      '✅ Narração pronta! Duração: ' +
+      duration.toFixed(1) +
+      ' segundos.';
+
+    generateVoiceBtn.textContent =
+      '🔄 Gerar outra narração';
+
+  } catch (error) {
+
+    voiceStatus.textContent =
+      '❌ ' + error.message;
+
+    generateVoiceBtn.textContent =
+      '🔄 Tentar novamente';
+
+  } finally {
+
+    generateVoiceBtn.disabled = false;
+
+    voiceSelect.disabled = false;
+
+  }
+
+});
+
+box.appendChild(voiceBox);
 
     card.appendChild(box);
 
