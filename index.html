@@ -432,6 +432,64 @@ button:disabled{opacity:.5}
   border-radius: 8px;
   font-size: 16px;
 }
+
+/* ESTUDIO DE VIDEO AUTOMATICO */
+
+.radar-video-studio {
+  margin-top: 20px;
+  padding: 14px;
+  background: #100b1b;
+  border: 1px solid #8b5cf6;
+  border-radius: 12px;
+}
+
+.radar-video-studio h4 {
+  color: #c4b5fd;
+  font-size: 17px;
+  margin-bottom: 12px;
+}
+
+.radar-video-status {
+  color: #c4b5fd;
+  font-size: 13px;
+  line-height: 1.5;
+  margin: 12px 0;
+}
+
+.radar-video-studio progress {
+  width: 100%;
+  height: 16px;
+  accent-color: #8b5cf6;
+  margin: 12px 0;
+}
+
+.radar-final-video {
+  width: 100%;
+  max-width: 340px;
+  aspect-ratio: 9 / 16;
+  display: block;
+  margin: 15px auto;
+  background: #000000;
+  border-radius: 12px;
+  object-fit: contain;
+}
+
+.radar-video-download {
+  display: block;
+  padding: 14px;
+  margin-top: 12px;
+  background: linear-gradient(135deg, #15803d, #16a34a);
+  color: #ffffff;
+  border-radius: 10px;
+  text-align: center;
+  text-decoration: none;
+  font-size: 15px;
+  font-weight: 700;
+}
+
+.radar-video-studio [hidden] {
+  display: none !important;
+}
 </style>
 </head>
 <body>
@@ -2877,6 +2935,231 @@ generateVoiceBtn.addEventListener('click', async () => {
 
 box.appendChild(voiceBox);
 
+/* ESTUDIO DE VIDEO AUTOMATICO */
+
+const videoStudio = document.createElement('div');
+
+videoStudio.className = 'radar-video-studio';
+
+const videoTitle = document.createElement('h4');
+
+videoTitle.textContent = '🎬 Estúdio de vídeo automático';
+
+videoStudio.appendChild(videoTitle);
+
+const videoDescription = document.createElement('p');
+
+videoDescription.textContent =
+  'Gere um vídeo vertical com imagem, movimento, narração e legendas.';
+
+videoStudio.appendChild(videoDescription);
+
+const generateVideoBtn = document.createElement('button');
+
+generateVideoBtn.type = 'button';
+
+generateVideoBtn.className = 'radar-create-video';
+
+generateVideoBtn.textContent =
+  '🎬 Gerar vídeo completo com IA';
+
+videoStudio.appendChild(generateVideoBtn);
+
+const videoStatus = document.createElement('p');
+
+videoStatus.className = 'radar-video-status';
+
+videoStudio.appendChild(videoStatus);
+
+const videoProgress = document.createElement('progress');
+
+videoProgress.max = 100;
+
+videoProgress.value = 0;
+
+videoProgress.hidden = true;
+
+videoStudio.appendChild(videoProgress);
+
+const finalVideo = document.createElement('video');
+
+finalVideo.controls = true;
+
+finalVideo.playsInline = true;
+
+finalVideo.preload = 'metadata';
+
+finalVideo.hidden = true;
+
+finalVideo.className = 'radar-final-video';
+
+videoStudio.appendChild(finalVideo);
+
+const downloadVideo = document.createElement('a');
+
+downloadVideo.className = 'radar-video-download';
+
+downloadVideo.hidden = true;
+
+videoStudio.appendChild(downloadVideo);
+
+let finalVideoUrl = null;
+
+generateVideoBtn.addEventListener('click', async () => {
+
+  if (generateVideoBtn.disabled) return;
+
+  if (!audioUrl || audioPlayer.hidden) {
+
+    videoStatus.textContent =
+      '⚠️ Gere a narração antes de criar o vídeo.';
+
+    return;
+
+  }
+
+  if (!window.RadarVideoEngine) {
+
+    videoStatus.textContent =
+      '❌ Motor de vídeo indisponível. Atualize a página.';
+
+    return;
+
+  }
+
+  generateVideoBtn.disabled = true;
+
+  generateVoiceBtn.disabled = true;
+
+  createVideoBtn.disabled = true;
+
+  durationSelect.disabled = true;
+
+  voiceSelect.disabled = true;
+
+  generateVideoBtn.textContent =
+    '🎬 Criando seu vídeo...';
+
+  videoStatus.textContent =
+    '⏳ Preparando imagem e narração...';
+
+  videoProgress.value = 0;
+
+  videoProgress.hidden = false;
+
+  finalVideo.pause();
+
+  finalVideo.hidden = true;
+
+  downloadVideo.hidden = true;
+
+  audioPlayer.pause();
+
+  try {
+
+    const selectedDuration = Number(script.duracao);
+
+    if (
+      !Number.isFinite(selectedDuration) ||
+      selectedDuration < 5 ||
+      selectedDuration > 15
+    ) {
+
+      throw new Error(
+        'Duração inválida. Gere um novo roteiro.'
+      );
+
+    }
+
+    const video = await window.RadarVideoEngine.generate({
+
+      imageUrl: product.imageUrl,
+
+      audioUrl: audioUrl,
+
+      script: script,
+
+      duration: selectedDuration,
+
+      onProgress: progress => {
+
+        videoProgress.value = progress;
+
+        videoStatus.textContent =
+          '🎬 Criando vídeo: ' + progress + '%';
+
+      }
+
+    });
+
+    if (finalVideoUrl) {
+
+      URL.revokeObjectURL(finalVideoUrl);
+
+    }
+
+    finalVideoUrl = URL.createObjectURL(video.blob);
+
+    finalVideo.src = finalVideoUrl;
+
+    finalVideo.hidden = false;
+
+    finalVideo.load();
+
+    downloadVideo.href = finalVideoUrl;
+
+    downloadVideo.download =
+      'radar-pro-' + Date.now() + '.' + video.extension;
+
+    downloadVideo.textContent =
+      '⬇️ Baixar vídeo ' + video.extension.toUpperCase();
+
+    downloadVideo.hidden = false;
+
+    const sizeMB =
+      (video.blob.size / 1024 / 1024).toFixed(1);
+
+    videoStatus.textContent =
+
+      '✅ Vídeo pronto! ' +
+
+      video.duration + 's planejados | ' +
+
+      video.extension.toUpperCase() + ' | ' +
+
+      sizeMB + ' MB';
+
+    generateVideoBtn.textContent =
+      '🔄 Gerar outro vídeo';
+
+  } catch (error) {
+
+    videoStatus.textContent =
+      '❌ ' + error.message;
+
+    generateVideoBtn.textContent =
+      '🔄 Tentar novamente';
+
+    videoProgress.hidden = true;
+
+  } finally {
+
+    generateVideoBtn.disabled = false;
+
+    generateVoiceBtn.disabled = false;
+
+    createVideoBtn.disabled = false;
+
+    durationSelect.disabled = false;
+
+    voiceSelect.disabled = false;
+
+  }
+
+});
+
+box.appendChild(videoStudio);
+
     card.appendChild(box);
 
     createVideoBtn.textContent =
@@ -2960,6 +3243,7 @@ if (!result.querySelector('[data-auto-search]')) {
 
 })();
 </script>
+<script src="/studio/video-engine.js"></script>
 </body>
 </html>
 
